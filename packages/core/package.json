@@ -1,0 +1,45 @@
+{
+	"name": "@phishing/core",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./security/ip": "./src/security/ip.ts",
+		"./network": "./src/network/index.ts",
+		"./images": "./src/images/index.ts",
+		"./images/og": "./src/images/og_svg.ts",
+		"./auth": "./src/auth/operator_auth.ts",
+		"./openai": "./src/openai/client.ts",
+		"./cache": "./src/cache/kv_cache.ts",
+		"./config": "./src/config/env.ts",
+		"./util/hash": "./src/util/hash.ts",
+		"./runtime": "./src/runtime.ts",
+		"./domain/abuse": "./src/domain/abuse/index.ts",
+		"./domain/analysis": "./src/domain/analysis/index.ts",
+		"./domain/brand_report": "./src/domain/brand_report/index.ts",
+		"./domain/campaign": "./src/domain/campaign/index.ts",
+		"./domain/exfiltration": "./src/domain/exfiltration/index.ts",
+		"./domain/investigation": "./src/domain/investigation/index.ts",
+		"./domain/liveness": "./src/domain/liveness/index.ts",
+		"./domain/provider_stats": "./src/domain/provider_stats/index.ts",
+		"./domain/sharing": "./src/domain/sharing/index.ts",
+		"./domain/website": "./src/domain/website/index.ts",
+		"./domain/x_ads": "./src/domain/x_ads/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --project tsconfig.json"
+	},
+	"dependencies": {
+		"@phishing/db": "workspace:*",
+		"@phishing/shared": "workspace:*",
+		"@resvg/resvg-wasm": "^2.6.2",
+		"ipaddr.js": "2.2.0",
+		"openai": "7.15.0",
+		"tldts": "7.4.12"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261223.1"
+	}
+}
