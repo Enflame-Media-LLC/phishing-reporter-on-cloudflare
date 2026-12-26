@@ -1,5 +1,6 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import type { CloudflareEnv, QueueJobMessage } from "@phishing/shared";
+import { handleQueueBatch } from "./queues/consumer";
 
 /** Stub Workflows — implemented in PSH-17. */
 export class WebsiteVisitWorkflow extends WorkflowEntrypoint<CloudflareEnv, Record<string, unknown>> {
@@ -23,9 +24,8 @@ export class OriginSweepWorkflow extends WorkflowEntrypoint<CloudflareEnv, Recor
 }
 
 export default {
-	async queue(batch: MessageBatch<QueueJobMessage>, _env: CloudflareEnv): Promise<void> {
-		// Implemented in PSH-16.
-		batch.ackAll();
+	async queue(batch: MessageBatch<QueueJobMessage>, env: CloudflareEnv): Promise<void> {
+		await handleQueueBatch(batch, env);
 	},
 	async scheduled(_controller: ScheduledController, _env: CloudflareEnv): Promise<void> {
 		// Implemented in PSH-18.

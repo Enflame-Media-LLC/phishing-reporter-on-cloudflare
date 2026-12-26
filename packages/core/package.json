@@ -28,6 +28,7 @@
 		"./domain/website": "./src/domain/website/index.ts",
 		"./domain/x_ads": "./src/domain/x_ads/index.ts",
 		"./mail": "./src/mail/index.ts",
+		"./queues": "./src/queues/producer.ts",
 		"./referral/pdf": "./src/referral/pdf/mjp_pdf.ts"
 	},
 	"scripts": {

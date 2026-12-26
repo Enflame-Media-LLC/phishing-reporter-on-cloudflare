@@ -114,7 +114,10 @@
       "name": "@phishing/worker-jobs",
       "version": "0.1.0",
       "dependencies": {
+        "@phishing/core": "workspace:*",
+        "@phishing/db": "workspace:*",
         "@phishing/shared": "workspace:*",
+        "drizzle-orm": "0.45.2",
       },
       "devDependencies": {
         "@cloudflare/workers-types": "^5.20261223.1",
