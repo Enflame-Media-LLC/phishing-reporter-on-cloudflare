@@ -42,6 +42,9 @@ export default defineConfig({
 		cloudflareTest({
 			wrangler: { configPath: "./apps/api/wrangler.jsonc" },
 			miniflare: {
+				r2Buckets: {
+					SAMPLES_BUCKET: "psh-samples-test",
+				},
 				workers: [
 					{
 						name: "psh-worker-realtime",

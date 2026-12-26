@@ -84,11 +84,47 @@ describe("Queue tiers and message contracts (packages/shared)", () => {
 	});
 
 	test("tierForJobType maps urgent reporting, bulk background, and visit workloads deterministically", () => {
-		expect(tierForJobType("send_email")).toBe("priority");
-		expect(tierForJobType("resolve_report")).toBe("priority");
-		expect(tierForJobType("classify_provider_reply")).toBe("priority");
-		expect(tierForJobType("check_site_liveness")).toBe("bulk");
-		expect(tierForJobType("search_campaign_kits")).toBe("bulk");
+		const priorityJobs = [
+			"analyze_email",
+			"resolve_report",
+			"monitor_provider_reply",
+			"classify_provider_reply",
+			"poll_provider_correspondence",
+			"find_provider_receipt",
+			"send_email",
+			"run_portal",
+			"submit_provider",
+			"investigate_report",
+			"investigate_joined_case",
+			"report_host_move",
+			"link_campaign",
+			"share_campaign",
+			"check_malware_proof",
+		] as const;
+		const bulkJobs = [
+			"follow_up_provider_decision",
+			"watch_redirector",
+			"escalate_target",
+			"describe_campaign",
+			"send_brand_reports",
+			"discover_brand_channel",
+			"report_origin_host",
+			"discover_origin_host",
+			"search_campaign_kits",
+			"analyze_kit_sibling",
+			"check_site_liveness",
+			"probe_collected_host",
+			"sweep_x_ads_repository",
+			"lookup_x_ads_for_case",
+			"nrd_ns_lookup_batch",
+		] as const;
+
+		for (const job of priorityJobs) {
+			expect(tierForJobType(job)).toBe("priority");
+		}
+		for (const job of bulkJobs) {
+			expect(tierForJobType(job)).toBe("bulk");
+		}
 		expect(tierForJobType("visit_website")).toBe("visit");
 	});
 });

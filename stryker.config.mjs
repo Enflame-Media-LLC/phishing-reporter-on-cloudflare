@@ -1,11 +1,29 @@
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
 	packageManager: "npm",
+	plugins: [require.resolve("@stryker-mutator/vitest-runner")],
 	testRunner: "vitest",
 	vitest: {
 		configFile: "vitest.unit.config.ts",
 	},
 	coverageAnalysis: "perTest",
+	ignorePatterns: [
+		"/src",
+		"/drizzle",
+		"/docs",
+		"/docker",
+		"/public",
+		"/apps/web/dist",
+		"/.superpowers",
+		"/.tokensave",
+		"/.wrangler",
+		"/.next",
+		"/reports",
+	],
 	mutate: [
 		"packages/shared/src/**/*.ts",
 		"packages/db/src/types.ts",
