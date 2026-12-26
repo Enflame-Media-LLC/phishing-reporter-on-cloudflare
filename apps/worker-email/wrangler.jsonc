@@ -5,36 +5,32 @@
 	"compatibility_date": "2025-09-01",
 	"compatibility_flags": ["nodejs_compat"],
 	"observability": {
-		"enabled": true
+		"enabled": true,
 	},
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "psh-db",
-			"database_id": "00000000-0000-0000-0000-000000000000"
-		}
+			"database_id": "00000000-0000-0000-0000-000000000000",
+		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "ARTIFACTS_BUCKET",
-			"bucket_name": "psh-artifacts"
-		}
+			"bucket_name": "psh-artifacts",
+		},
 	],
 	"queues": {
-		"producers": [
-			{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue" }
-		]
+		"producers": [{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue" }],
 	},
-	"send_email": [
-		{ "name": "EMAIL_SENDER" }
-	],
+	"send_email": [{ "name": "EMAIL_SENDER" }],
 	"vars": {
 		"ENVIRONMENT": "development",
 		"SITE_URL": "https://spamreport.enflamemedia.com",
 		"REPLY_DOMAIN": "spamreport.enflamemedia.com",
 		"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
 		"MAIL_FROM": "support@spamreport.enflamemedia.com",
-		"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+		"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
 	},
 	"env": {
 		"staging": {
@@ -45,26 +41,20 @@
 				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
 				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
 				"MAIL_FROM": "support@spamreport.enflamemedia.com",
-				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
 			},
 			"d1_databases": [
 				{
 					"binding": "DB",
 					"database_name": "psh-db-staging",
-					"database_id": "00000000-0000-0000-0000-000000000001"
-				}
+					"database_id": "00000000-0000-0000-0000-000000000001",
+				},
 			],
-			"r2_buckets": [
-				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-staging" }
-			],
+			"r2_buckets": [{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-staging" }],
 			"queues": {
-				"producers": [
-					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-staging" }
-				]
+				"producers": [{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-staging" }],
 			},
-			"send_email": [
-				{ "name": "EMAIL_SENDER" }
-			]
+			"send_email": [{ "name": "EMAIL_SENDER" }],
 		},
 		"production": {
 			"name": "psh-worker-email-production",
@@ -74,26 +64,20 @@
 				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
 				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
 				"MAIL_FROM": "support@spamreport.enflamemedia.com",
-				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
 			},
 			"d1_databases": [
 				{
 					"binding": "DB",
 					"database_name": "psh-db-production",
-					"database_id": "00000000-0000-0000-0000-000000000002"
-				}
+					"database_id": "00000000-0000-0000-0000-000000000002",
+				},
 			],
-			"r2_buckets": [
-				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-production" }
-			],
+			"r2_buckets": [{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-production" }],
 			"queues": {
-				"producers": [
-					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-production" }
-				]
+				"producers": [{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-production" }],
 			},
-			"send_email": [
-				{ "name": "EMAIL_SENDER" }
-			]
-		}
-	}
+			"send_email": [{ "name": "EMAIL_SENDER" }],
+		},
+	},
 }

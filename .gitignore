@@ -47,6 +47,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .wrangler/
 apps/web/dist/
 .superpowers/
+.stryker-tmp/
+reports/mutation/
 
 # caches
 .firecrawl/

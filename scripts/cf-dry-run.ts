@@ -10,7 +10,7 @@ if (!existsSync(webIndexHtml)) {
 	mkdirSync(webDistDir, { recursive: true });
 	writeFileSync(
 		webIndexHtml,
-		"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>Phishing Support</title></head><body><div id=\"app\"></div></body></html>\n",
+		'<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Phishing Support</title></head><body><div id="app"></div></body></html>\n',
 		"utf8",
 	);
 	console.log("[cf-dry-run] Created placeholder apps/web/dist/index.html for Static Assets dry-run.");

@@ -34,7 +34,10 @@ export interface EmailWorkerService {
 		replyTo: string;
 		rawMimeBase64: string;
 		messageId: string;
-	}): Promise<{ ok: true; providerMessageId?: string } | { ok: false; kind: "permanent" | "temporary" | "unknown"; detail: string }>;
+	}): Promise<
+		| { ok: true; providerMessageId?: string }
+		| { ok: false; kind: "permanent" | "temporary" | "unknown"; detail: string }
+	>;
 }
 
 /**

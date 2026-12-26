@@ -33,7 +33,10 @@ export const BrowserBridgeStartRequestSchema = z
 		kind: z.enum(["visit", "portal_task", "captcha_token", "cloudflare_login"]),
 		targetUrl: z.string().url().max(4_096),
 		egress: BrowserEgressSchema,
-		egressCountry: z.string().regex(/^[A-Z]{2}$/).optional(),
+		egressCountry: z
+			.string()
+			.regex(/^[A-Z]{2}$/)
+			.optional(),
 		submissionId: SnowflakeIdStringSchema.optional(),
 		routeId: SnowflakeIdStringSchema.optional(),
 		evidenceR2Keys: z.array(z.string().min(1).max(256)).max(15).optional(),
@@ -104,5 +107,9 @@ export type OriginProbeSliceResult = z.infer<typeof OriginProbeSliceResultSchema
 export interface OriginProbeClient {
 	startSlice(request: OriginProbeSliceRequest): Promise<{ taskId: string; accepted: true }>;
 	getSliceStatus(taskId: string): Promise<OriginProbeSliceResult>;
-	socksFetchJson(input: { url: string; headers?: Record<string, string>; timeoutMs?: number }): Promise<{ status: number; bodyText: string }>;
+	socksFetchJson(input: {
+		url: string;
+		headers?: Record<string, string>;
+		timeoutMs?: number;
+	}): Promise<{ status: number; bodyText: string }>;
 }
