@@ -1,0 +1,17 @@
+{
+	"rules": [
+		{
+			"id": "expire-malware-samples",
+			"enabled": true,
+			"conditions": {
+				"prefix": "samples/"
+			},
+			"deleteObjectsTransition": {
+				"condition": {
+					"maxAge": 2592000,
+					"type": "Age"
+				}
+			}
+		}
+	]
+}

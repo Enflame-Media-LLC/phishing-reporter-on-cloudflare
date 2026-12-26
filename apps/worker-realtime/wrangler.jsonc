@@ -1,0 +1,50 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "psh-worker-realtime",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-09-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+	},
+	"durable_objects": {
+		"bindings": [
+			{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub" },
+			{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub" },
+			{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO" },
+		],
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["RunStreamHub", "LiveVisitHub", "CoordinatorLockDO"],
+		},
+	],
+	"vars": {
+		"ENVIRONMENT": "development",
+	},
+	"env": {
+		"staging": {
+			"name": "psh-worker-realtime-staging",
+			"vars": { "ENVIRONMENT": "staging" },
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub" },
+					{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO" },
+				],
+			},
+		},
+		"production": {
+			"name": "psh-worker-realtime-production",
+			"vars": { "ENVIRONMENT": "production" },
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub" },
+					{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO" },
+				],
+			},
+		},
+	},
+}

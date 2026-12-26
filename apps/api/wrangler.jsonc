@@ -1,0 +1,171 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "psh-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-09-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+	},
+	"assets": {
+		"directory": "../web/dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*",
+			"/feeds/*",
+			"/robots.txt",
+			"/sitemap.xml",
+			"/opengraph-image",
+			"/twitter-image",
+			"/submissions/*",
+			"/campaigns/*",
+		],
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "psh-db",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "../../packages/db/migrations",
+		},
+	],
+	"r2_buckets": [{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts" }],
+	"kv_namespaces": [
+		{
+			"binding": "APP_CACHE_KV",
+			"id": "00000000000000000000000000000000",
+		},
+	],
+	"images": {
+		"binding": "IMAGES",
+	},
+	"ratelimits": [
+		{
+			"name": "LOGIN_RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 15, "period": 60 },
+		},
+		{
+			"name": "SUBMISSION_RATE_LIMITER",
+			"namespace_id": "1002",
+			"simple": { "limit": 20, "period": 60 },
+		},
+	],
+	"queues": {
+		"producers": [
+			{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue" },
+			{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue" },
+			{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue" },
+		],
+	},
+	"durable_objects": {
+		"bindings": [
+			{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime" },
+			{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime" },
+			{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO", "script_name": "psh-worker-realtime" },
+		],
+	},
+	"services": [{ "binding": "EMAIL_WORKER", "service": "psh-worker-email" }],
+	"vars": {
+		"ENVIRONMENT": "development",
+		"SITE_URL": "https://spamreport.enflamemedia.com",
+		"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+		"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+		"MAIL_FROM": "support@spamreport.enflamemedia.com",
+		"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
+	},
+	"env": {
+		"staging": {
+			"name": "psh-api-staging",
+			"vars": {
+				"ENVIRONMENT": "staging",
+				"SITE_URL": "https://staging.spamreport.enflamemedia.com",
+				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+				"MAIL_FROM": "support@spamreport.enflamemedia.com",
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "psh-db-staging",
+					"database_id": "00000000-0000-0000-0000-000000000001",
+					"migrations_dir": "../../packages/db/migrations",
+				},
+			],
+			"r2_buckets": [{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-staging" }],
+			"kv_namespaces": [{ "binding": "APP_CACHE_KV", "id": "00000000000000000000000000000001" }],
+			"images": { "binding": "IMAGES" },
+			"ratelimits": [
+				{ "name": "LOGIN_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } },
+				{ "name": "SUBMISSION_RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } },
+			],
+			"queues": {
+				"producers": [
+					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-staging" },
+					{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue-staging" },
+					{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue-staging" },
+				],
+			},
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime-staging" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime-staging" },
+					{
+						"name": "COORDINATOR_LOCK_DO",
+						"class_name": "CoordinatorLockDO",
+						"script_name": "psh-worker-realtime-staging",
+					},
+				],
+			},
+			"services": [{ "binding": "EMAIL_WORKER", "service": "psh-worker-email-staging" }],
+		},
+		"production": {
+			"name": "psh-api-production",
+			"routes": [{ "pattern": "spamreport.enflamemedia.com", "custom_domain": true }],
+			"vars": {
+				"ENVIRONMENT": "production",
+				"SITE_URL": "https://spamreport.enflamemedia.com",
+				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+				"MAIL_FROM": "support@spamreport.enflamemedia.com",
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com",
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "psh-db-production",
+					"database_id": "00000000-0000-0000-0000-000000000002",
+					"migrations_dir": "../../packages/db/migrations",
+				},
+			],
+			"r2_buckets": [{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-production" }],
+			"kv_namespaces": [{ "binding": "APP_CACHE_KV", "id": "00000000000000000000000000000002" }],
+			"images": { "binding": "IMAGES" },
+			"ratelimits": [
+				{ "name": "LOGIN_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } },
+				{ "name": "SUBMISSION_RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } },
+			],
+			"queues": {
+				"producers": [
+					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-production" },
+					{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue-production" },
+					{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue-production" },
+				],
+			},
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime-production" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime-production" },
+					{
+						"name": "COORDINATOR_LOCK_DO",
+						"class_name": "CoordinatorLockDO",
+						"script_name": "psh-worker-realtime-production",
+					},
+				],
+			},
+			"services": [{ "binding": "EMAIL_WORKER", "service": "psh-worker-email-production" }],
+		},
+	},
+}

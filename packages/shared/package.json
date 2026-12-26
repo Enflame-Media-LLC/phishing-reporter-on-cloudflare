@@ -1,0 +1,24 @@
+{
+	"name": "@phishing/shared",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./ids": "./src/ids.ts",
+		"./env": "./src/env.ts",
+		"./queues": "./src/queues.ts",
+		"./bridges": "./src/bridges.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --project tsconfig.json"
+	},
+	"dependencies": {
+		"@sapphire/snowflake": "3.5.5",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261223.1"
+	}
+}

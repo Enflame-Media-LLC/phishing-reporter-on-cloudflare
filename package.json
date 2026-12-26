@@ -2,6 +2,10 @@
 	"name": "phishing_reporter",
 	"type": "module",
 	"private": true,
+	"workspaces": [
+		"packages/*",
+		"apps/*"
+	],
 	"scripts": {
 		"dev": "bunx --bun next dev",
 		"build": "bunx --bun next build",
@@ -12,9 +16,22 @@
 		"typecheck:test": "tsc --project tsconfig.test.json",
 		"migrations:generate": "drizzle-kit generate",
 		"migrations:apply": "bun -e 'import { getDb } from \"./src/lib/db\"; await getDb();'",
-		"migrations:push": "drizzle-kit push"
+		"migrations:push": "drizzle-kit push",
+		"cf:typecheck": "bun --filter '@phishing/*' typecheck",
+		"cf:lint": "vp lint packages apps scripts/cf-dry-run.ts",
+		"cf:fmt": "vp fmt --check packages apps scripts/cf-dry-run.ts",
+		"cf:check": "vp check packages apps scripts/cf-dry-run.ts",
+		"cf:test:unit": "bunx vitest run --config vitest.unit.config.ts",
+		"cf:test:workers": "bunx vitest run --config vitest.workers.config.ts",
+		"cf:test": "bun run cf:test:unit && bun run cf:test:workers",
+		"cf:mutate": "bunx stryker run",
+		"cf:dry-run": "bun run scripts/cf-dry-run.ts"
 	},
 	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.13.2",
+		"@cloudflare/workers-types": "^5.20261223.1",
+		"@stryker-mutator/core": "^10.2.0",
+		"@stryker-mutator/vitest-runner": "^10.2.0",
 		"@tailwindcss/postcss": "4.3.3",
 		"@types/bun": "1.4.2",
 		"@types/lodash": "4.17.25",
@@ -26,7 +43,10 @@
 		"babel-plugin-react-compiler": "1.0.0",
 		"drizzle-kit": "0.31.10",
 		"tailwindcss": "4.3.3",
-		"typescript": "5.9.3"
+		"typescript": "5.9.3",
+		"vite-plus": "^1.12.0",
+		"vitest": "5.1.2",
+		"wrangler": "^4.177.0"
 	},
 	"ignoreScripts": [
 		"sharp",

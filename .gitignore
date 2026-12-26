@@ -1,5 +1,5 @@
 # dependencies (bun install)
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -39,6 +39,16 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .env.test.local
 .env.production.local
 .env.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# cloudflare & agent local state
+.wrangler/
+apps/web/dist/
+.superpowers/
+.stryker-tmp/
+reports/mutation/
 
 # caches
 .firecrawl/
