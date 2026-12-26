@@ -1,0 +1,63 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "psh-container-bridge",
+	"main": "src/worker.ts",
+	"compatibility_date": "2025-09-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "BRIDGE_CONTAINER", "class_name": "BridgeContainer" }],
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["BridgeContainer"],
+		},
+	],
+	"r2_buckets": [
+		{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts" },
+		{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples" },
+	],
+	"vars": {
+		"ENVIRONMENT": "development",
+		"BROWSER_BACKEND": "fabric",
+		"SLEEP_AFTER": "10m",
+		"WORKER_JOBS_CALLBACK_URL": "https://psh-worker-jobs.internal",
+	},
+	"env": {
+		"staging": {
+			"name": "psh-container-bridge-staging",
+			"durable_objects": {
+				"bindings": [{ "name": "BRIDGE_CONTAINER", "class_name": "BridgeContainer" }],
+			},
+			"r2_buckets": [
+				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-staging" },
+				{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples-staging" },
+			],
+			"vars": {
+				"ENVIRONMENT": "staging",
+				"BROWSER_BACKEND": "fabric",
+				"SLEEP_AFTER": "10m",
+				"WORKER_JOBS_CALLBACK_URL": "https://psh-worker-jobs-staging.internal",
+			},
+		},
+		"production": {
+			"name": "psh-container-bridge-production",
+			"durable_objects": {
+				"bindings": [{ "name": "BRIDGE_CONTAINER", "class_name": "BridgeContainer" }],
+			},
+			"r2_buckets": [
+				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-production" },
+				{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples-production" },
+			],
+			"vars": {
+				"ENVIRONMENT": "production",
+				"BROWSER_BACKEND": "fabric",
+				"SLEEP_AFTER": "10m",
+				"WORKER_JOBS_CALLBACK_URL": "https://psh-worker-jobs-production.internal",
+			},
+		},
+	},
+}

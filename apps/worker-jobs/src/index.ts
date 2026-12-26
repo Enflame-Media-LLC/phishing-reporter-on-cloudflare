@@ -1,4 +1,5 @@
 import type { CloudflareEnv, QueueJobMessage } from "@phishing/shared";
+import { handleScheduled } from "./cron";
 import { handleQueueBatch } from "./queues/consumer";
 import { handleWorkflowCallbackRequest } from "./workflows/callback";
 
@@ -14,8 +15,8 @@ export default {
 	async queue(batch: MessageBatch<QueueJobMessage>, env: CloudflareEnv): Promise<void> {
 		await handleQueueBatch(batch, env);
 	},
-	async scheduled(_controller: ScheduledController, _env: CloudflareEnv): Promise<void> {
-		// Implemented in PSH-18.
+	async scheduled(controller: ScheduledController, env: CloudflareEnv): Promise<void> {
+		await handleScheduled(controller, env);
 	},
 	async fetch(request: Request, env: CloudflareEnv): Promise<Response> {
 		const url = new URL(request.url);

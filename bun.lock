@@ -98,6 +98,19 @@
         "@cloudflare/workers-types": "^5.20261223.1",
       },
     },
+    "apps/container-bridge": {
+      "name": "@phishing/container-bridge",
+      "version": "0.1.0",
+      "dependencies": {
+        "@phishing/core": "workspace:*",
+        "@phishing/shared": "workspace:*",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261223.1",
+        "@types/node": "24.13.4",
+      },
+    },
     "apps/worker-email": {
       "name": "@phishing/worker-email",
       "version": "0.1.0",
@@ -611,6 +624,8 @@
     "@phishing/api": ["@phishing/api@workspace:apps/api"],
 
     "@phishing/api-client": ["@phishing/api-client@workspace:packages/api-client"],
+
+    "@phishing/container-bridge": ["@phishing/container-bridge@workspace:apps/container-bridge"],
 
     "@phishing/core": ["@phishing/core@workspace:packages/core"],
 
