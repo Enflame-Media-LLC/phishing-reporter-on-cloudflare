@@ -1,29 +1,19 @@
 import { DurableObject } from "cloudflare:workers";
 import type { CloudflareEnv } from "@phishing/shared";
 
-/** Stub Durable Object — implemented in PSH-9. */
-export class RunStreamHub extends DurableObject<CloudflareEnv> {
-	override async fetch(_request: Request): Promise<Response> {
-		return Response.json({ status: "stub", hub: "RunStreamHub" });
-	}
-}
+export { CoordinatorLockDO, createDoDistributedLock } from "./coordinator_lock";
+export { RunStreamHub } from "./run_stream_hub";
+export { isMilestoneEvent, isTerminalEvent, projectSseEvent, withoutBackendSecrets } from "./sse_projection";
 
-/** Stub Durable Object — implemented in PSH-10. */
+/** Stub LiveVisitHub — replaced by WebSocket Hibernation implementation in PSH-10. */
 export class LiveVisitHub extends DurableObject<CloudflareEnv> {
-	override async fetch(_request: Request): Promise<Response> {
-		return Response.json({ status: "stub", hub: "LiveVisitHub" });
-	}
-}
-
-/** Stub Durable Object — implemented in PSH-9. */
-export class CoordinatorLockDO extends DurableObject<CloudflareEnv> {
-	override async fetch(_request: Request): Promise<Response> {
-		return Response.json({ status: "stub", hub: "CoordinatorLockDO" });
+	async fetch(): Promise<Response> {
+		return Response.json({ ok: true, stub: "LiveVisitHub" });
 	}
 }
 
 export default {
 	async fetch(): Promise<Response> {
-		return new Response("Internal realtime Durable Objects Worker.", { status: 404 });
+		return Response.json({ ok: true, service: "psh-worker-realtime" });
 	},
 } satisfies ExportedHandler<CloudflareEnv>;

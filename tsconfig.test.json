@@ -13,6 +13,7 @@
 		"vite.config.ts",
 		"vitest.unit.config.ts",
 		"vitest.workers.config.ts",
+		"vitest.realtime.config.ts",
 		"stryker.config.mjs"
 	]
 }

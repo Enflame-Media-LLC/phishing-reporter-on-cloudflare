@@ -114,6 +114,8 @@
       "name": "@phishing/worker-realtime",
       "version": "0.1.0",
       "dependencies": {
+        "@phishing/core": "workspace:*",
+        "@phishing/db": "workspace:*",
         "@phishing/shared": "workspace:*",
       },
       "devDependencies": {

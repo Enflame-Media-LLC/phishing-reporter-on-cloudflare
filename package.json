@@ -22,7 +22,7 @@
 		"cf:fmt": "vp fmt --check packages apps scripts/cf-dry-run.ts",
 		"cf:check": "vp check packages apps scripts/cf-dry-run.ts",
 		"cf:test:unit": "bunx vitest run --config vitest.unit.config.ts",
-		"cf:test:workers": "bunx vitest run --config vitest.workers.config.ts",
+		"cf:test:workers": "bunx vitest run --config vitest.workers.config.ts && bunx vitest run --config vitest.realtime.config.ts",
 		"cf:test": "bun run cf:test:unit && bun run cf:test:workers",
 		"cf:mutate": "bunx stryker run",
 		"cf:dry-run": "bun run scripts/cf-dry-run.ts"

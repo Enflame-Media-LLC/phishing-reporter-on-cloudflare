@@ -7,6 +7,8 @@
 		"typecheck": "tsc --project tsconfig.json"
 	},
 	"dependencies": {
+		"@phishing/core": "workspace:*",
+		"@phishing/db": "workspace:*",
 		"@phishing/shared": "workspace:*"
 	},
 	"devDependencies": {

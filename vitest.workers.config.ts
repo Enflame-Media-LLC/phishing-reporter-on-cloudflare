@@ -71,5 +71,6 @@ export default defineConfig({
 	],
 	test: {
 		include: ["apps/**/*.vitest.ts", "packages/**/*.vitest.ts"],
+		exclude: ["apps/worker-realtime/**"],
 	},
 });
