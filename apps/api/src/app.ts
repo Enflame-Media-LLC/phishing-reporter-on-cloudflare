@@ -6,6 +6,7 @@ import { createArtifactsRouter } from "./routes/artifacts";
 import { createAuthRouter } from "./routes/auth";
 import { createFaviconsRouter } from "./routes/favicons";
 import { createFeedsRouter } from "./routes/feeds";
+import { createOperatorRouter } from "./routes/operator";
 import { createPublicViewsRouter } from "./routes/public_views";
 import { createRealtimeRouter } from "./routes/realtime";
 import { HealthResponseSchema, scheduleBackground } from "./routes/schemas";
@@ -56,6 +57,7 @@ export function createApiApp(): OpenAPIHono<ApiAppEnv> {
 	);
 
 	app.route("/", createAuthRouter());
+	app.route("/", createOperatorRouter());
 	app.route("/", createSubmissionsRouter());
 	app.route("/", createPublicViewsRouter());
 	app.route("/", createArtifactsRouter());
