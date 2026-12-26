@@ -27,6 +27,7 @@
 		"./domain/sharing": "./src/domain/sharing/index.ts",
 		"./domain/website": "./src/domain/website/index.ts",
 		"./domain/x_ads": "./src/domain/x_ads/index.ts",
+		"./mail": "./src/mail/index.ts",
 		"./referral/pdf": "./src/referral/pdf/mjp_pdf.ts"
 	},
 	"scripts": {
@@ -39,6 +40,7 @@
 		"ipaddr.js": "2.2.0",
 		"openai": "7.15.0",
 		"pdf-lib": "1.17.1",
+		"postal-mime": "4.1.4",
 		"tldts": "7.4.12"
 	},
 	"devDependencies": {
