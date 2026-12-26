@@ -1,0 +1,86 @@
+# Local development secrets for Cloudflare Workers (`wrangler dev`).
+# Copy to `.dev.vars` (git-ignored) and fill in real values.
+# Production/staging values MUST be configured via `wrangler secret put` — NEVER committed in `wrangler.jsonc`.
+
+# Site & Email Identity (subdomain-isolated on spamreport.enflamemedia.com)
+SITE_URL=https://spamreport.enflamemedia.com
+REPLY_DOMAIN=spamreport.enflamemedia.com
+INTAKE_ADDRESS=report@spamreport.enflamemedia.com
+MAIL_FROM=support@spamreport.enflamemedia.com
+MAIL_RETURN_PATH=bounces@spamreport.enflamemedia.com
+OWN_SERVICE_DOMAINS=spamreport.enflamemedia.com
+
+# Core Auth & Security Secrets
+OPERATOR_PASSWORD=replace-with-at-least-16-random-characters
+ABUSE_TRACKING_TOKEN_SECRET=replace-with-at-least-32-random-bytes-hex
+INTERNAL_CALLBACK_SECRET=replace-with-at-least-32-random-bytes-hex
+
+# Optional Cloudflare Access JWT verification (operator SSO)
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
+
+# Optional Cloudflare Turnstile anti-bot protection on public submissions
+TURNSTILE_SECRET_KEY=
+
+# LLM / Cloudflare AI Gateway
+OPENAI_API_KEY=
+OPENAI_API_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-5.5
+AI_GATEWAY_BASE_URL=
+CF_AIG_TOKEN=
+
+# Provider Reporting & Browser Bridge
+BROWSER_BACKEND=fabric
+FABRIC_API_URL=
+FABRIC_PROJECT=
+FABRIC_CF_ACCESS_CLIENT_ID=
+FABRIC_CF_ACCESS_CLIENT_SECRET=
+FABRIC_BROWSER_RUNTIME=chrome
+FABRIC_PROFILE_REF=profile_default
+FABRIC_RECIPE_REF=recipe_chrome@1
+FABRIC_PHISHING_EGRESS_POLICY_REF=egress_tor@1
+FABRIC_REPORTING_EGRESS_POLICY_REF=egress_direct@1
+FABRIC_RESIDENTIAL_EGRESS_POLICY_REF=egress_residential@1
+FABRIC_ARTIFACT_POLICY_REF=artifact-policy_standard-30-days@1
+FABRIC_TTL_SECONDS=900
+
+ABUSE_CLOUDFLARE_ACCOUNT_ID=
+ABUSE_CLOUDFLARE_LOGIN_EMAIL=
+ABUSE_CLOUDFLARE_LOGIN_PASSWORD=
+ABUSE_REPORTER_PHONE=
+GNAME_REPORTER_EMAIL=
+
+# Threat Intel, Proactive Discovery & Malware Scanners
+URLSCAN_API_KEY=
+VIRUSTOTAL_API_KEY=
+CENSYS_API_TOKEN=
+CENSYS_PROXY_URL=
+MALWAREBAZAAR_AUTH_KEY=
+URLHAUS_AUTH_KEY=
+TRIAGE_API_KEY=
+SPAMHAUS_SUBMISSION_API_KEY=
+CZDS_USERNAME=
+CZDS_PASSWORD=
+
+# Feature Flags & Retention
+CT_TAILER_ENABLED=true
+NRD_WATCHER_ENABLED=true
+NRD_NS_PIVOT_ENABLED=true
+APWG_REPORT_MAIL_ENABLED=false
+PUBLIC_FEEDS_ENABLED=false
+EXFILTRATION_PUBLIC_UPLOAD_PROVIDERS=
+ESET_SAMPLE_SUBMISSION_ENABLED=false
+SAMPLE_RETENTION_DAYS=30
+
+# Criminal Referrals (Complainant Identity)
+REFERRAL_COMPLAINANT_NAME=
+REFERRAL_COMPLAINANT_ADDRESS=
+REFERRAL_COMPLAINANT_PHONE=
+
+# Exception-Only Deduplicated GitHub Production Error Reporting
+GITHUB_ERROR_REPORTING_ENABLED=false
+GITHUB_ERROR_REPORTING_TOKEN=
+GITHUB_ERROR_REPORTING_REPO=
+GITHUB_ERROR_REPORTING_LABELS=
+GITHUB_ERROR_REPORTING_MAX_NEW_PER_HOUR=10
+GITHUB_ERROR_REPORTING_UPDATE_COOLDOWN_MS=3600000

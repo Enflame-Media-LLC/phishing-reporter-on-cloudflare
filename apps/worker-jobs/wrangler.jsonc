@@ -1,0 +1,210 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "psh-worker-jobs",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-09-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "psh-db",
+			"database_id": "00000000-0000-0000-0000-000000000000"
+		}
+	],
+	"r2_buckets": [
+		{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts" },
+		{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples" }
+	],
+	"kv_namespaces": [
+		{
+			"binding": "APP_CACHE_KV",
+			"id": "00000000000000000000000000000000"
+		}
+	],
+	"images": {
+		"binding": "IMAGES"
+	},
+	"durable_objects": {
+		"bindings": [
+			{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime" },
+			{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime" },
+			{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO", "script_name": "psh-worker-realtime" }
+		]
+	},
+	"services": [
+		{ "binding": "EMAIL_WORKER", "service": "psh-worker-email" }
+	],
+	"queues": {
+		"producers": [
+			{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue" },
+			{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue" },
+			{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue" }
+		],
+		"consumers": [
+			{
+				"queue": "psh-priority-queue",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 5,
+				"max_concurrency": 5,
+				"dead_letter_queue": "psh-dead-letter-queue"
+			},
+			{
+				"queue": "psh-bulk-queue",
+				"max_batch_size": 5,
+				"max_batch_timeout": 10,
+				"max_retries": 4,
+				"max_concurrency": 4,
+				"dead_letter_queue": "psh-dead-letter-queue"
+			},
+			{
+				"queue": "psh-visit-queue",
+				"max_batch_size": 1,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"max_concurrency": 3,
+				"dead_letter_queue": "psh-dead-letter-queue"
+			},
+			{
+				"queue": "psh-dead-letter-queue",
+				"max_batch_size": 10,
+				"max_batch_timeout": 30,
+				"max_retries": 1,
+				"max_concurrency": 1
+			}
+		]
+	},
+	"workflows": [
+		{ "name": "psh-website-visit", "binding": "WEBSITE_VISIT_WORKFLOW", "class_name": "WebsiteVisitWorkflow" },
+		{ "name": "psh-provider-portal", "binding": "PROVIDER_PORTAL_WORKFLOW", "class_name": "ProviderPortalWorkflow" },
+		{ "name": "psh-followup", "binding": "FOLLOWUP_WORKFLOW", "class_name": "FollowUpWorkflow" },
+		{ "name": "psh-investigation", "binding": "INVESTIGATION_WORKFLOW", "class_name": "InvestigationWorkflow" },
+		{ "name": "psh-origin-sweep", "binding": "ORIGIN_SWEEP_WORKFLOW", "class_name": "OriginSweepWorkflow" }
+	],
+	"triggers": {
+		"crons": ["*/5 * * * *", "0 */6 * * *", "0 3 * * *"]
+	},
+	"vars": {
+		"ENVIRONMENT": "development",
+		"SITE_URL": "https://spamreport.enflamemedia.com",
+		"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+		"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+		"MAIL_FROM": "support@spamreport.enflamemedia.com",
+		"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+	},
+	"env": {
+		"staging": {
+			"name": "psh-worker-jobs-staging",
+			"vars": {
+				"ENVIRONMENT": "staging",
+				"SITE_URL": "https://staging.spamreport.enflamemedia.com",
+				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+				"MAIL_FROM": "support@spamreport.enflamemedia.com",
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+			},
+			"d1_databases": [
+				{ "binding": "DB", "database_name": "psh-db-staging", "database_id": "00000000-0000-0000-0000-000000000001" }
+			],
+			"r2_buckets": [
+				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-staging" },
+				{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples-staging" }
+			],
+			"kv_namespaces": [
+				{ "binding": "APP_CACHE_KV", "id": "00000000000000000000000000000001" }
+			],
+			"images": { "binding": "IMAGES" },
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime-staging" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime-staging" },
+					{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO", "script_name": "psh-worker-realtime-staging" }
+				]
+			},
+			"services": [
+				{ "binding": "EMAIL_WORKER", "service": "psh-worker-email-staging" }
+			],
+			"queues": {
+				"producers": [
+					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-staging" },
+					{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue-staging" },
+					{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue-staging" }
+				],
+				"consumers": [
+					{ "queue": "psh-priority-queue-staging", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 5, "dead_letter_queue": "psh-dead-letter-queue-staging" },
+					{ "queue": "psh-bulk-queue-staging", "max_batch_size": 5, "max_batch_timeout": 10, "max_retries": 4, "max_concurrency": 4, "dead_letter_queue": "psh-dead-letter-queue-staging" },
+					{ "queue": "psh-visit-queue-staging", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 3, "max_concurrency": 3, "dead_letter_queue": "psh-dead-letter-queue-staging" },
+					{ "queue": "psh-dead-letter-queue-staging", "max_batch_size": 10, "max_batch_timeout": 30, "max_retries": 1, "max_concurrency": 1 }
+				]
+			},
+			"workflows": [
+				{ "name": "psh-website-visit-staging", "binding": "WEBSITE_VISIT_WORKFLOW", "class_name": "WebsiteVisitWorkflow" },
+				{ "name": "psh-provider-portal-staging", "binding": "PROVIDER_PORTAL_WORKFLOW", "class_name": "ProviderPortalWorkflow" },
+				{ "name": "psh-followup-staging", "binding": "FOLLOWUP_WORKFLOW", "class_name": "FollowUpWorkflow" },
+				{ "name": "psh-investigation-staging", "binding": "INVESTIGATION_WORKFLOW", "class_name": "InvestigationWorkflow" },
+				{ "name": "psh-origin-sweep-staging", "binding": "ORIGIN_SWEEP_WORKFLOW", "class_name": "OriginSweepWorkflow" }
+			],
+			"triggers": {
+				"crons": ["*/5 * * * *", "0 */6 * * *", "0 3 * * *"]
+			}
+		},
+		"production": {
+			"name": "psh-worker-jobs-production",
+			"vars": {
+				"ENVIRONMENT": "production",
+				"SITE_URL": "https://spamreport.enflamemedia.com",
+				"REPLY_DOMAIN": "spamreport.enflamemedia.com",
+				"INTAKE_ADDRESS": "report@spamreport.enflamemedia.com",
+				"MAIL_FROM": "support@spamreport.enflamemedia.com",
+				"MAIL_RETURN_PATH": "bounces@spamreport.enflamemedia.com"
+			},
+			"d1_databases": [
+				{ "binding": "DB", "database_name": "psh-db-production", "database_id": "00000000-0000-0000-0000-000000000002" }
+			],
+			"r2_buckets": [
+				{ "binding": "ARTIFACTS_BUCKET", "bucket_name": "psh-artifacts-production" },
+				{ "binding": "SAMPLES_BUCKET", "bucket_name": "psh-samples-production" }
+			],
+			"kv_namespaces": [
+				{ "binding": "APP_CACHE_KV", "id": "00000000000000000000000000000002" }
+			],
+			"images": { "binding": "IMAGES" },
+			"durable_objects": {
+				"bindings": [
+					{ "name": "RUN_STREAM_HUB", "class_name": "RunStreamHub", "script_name": "psh-worker-realtime-production" },
+					{ "name": "LIVE_VISIT_HUB", "class_name": "LiveVisitHub", "script_name": "psh-worker-realtime-production" },
+					{ "name": "COORDINATOR_LOCK_DO", "class_name": "CoordinatorLockDO", "script_name": "psh-worker-realtime-production" }
+				]
+			},
+			"services": [
+				{ "binding": "EMAIL_WORKER", "service": "psh-worker-email-production" }
+			],
+			"queues": {
+				"producers": [
+					{ "binding": "PRIORITY_QUEUE", "queue": "psh-priority-queue-production" },
+					{ "binding": "BULK_QUEUE", "queue": "psh-bulk-queue-production" },
+					{ "binding": "VISIT_QUEUE", "queue": "psh-visit-queue-production" }
+				],
+				"consumers": [
+					{ "queue": "psh-priority-queue-production", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 5, "dead_letter_queue": "psh-dead-letter-queue-production" },
+					{ "queue": "psh-bulk-queue-production", "max_batch_size": 5, "max_batch_timeout": 10, "max_retries": 4, "max_concurrency": 4, "dead_letter_queue": "psh-dead-letter-queue-production" },
+					{ "queue": "psh-visit-queue-production", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 3, "max_concurrency": 3, "dead_letter_queue": "psh-dead-letter-queue-production" },
+					{ "queue": "psh-dead-letter-queue-production", "max_batch_size": 10, "max_batch_timeout": 30, "max_retries": 1, "max_concurrency": 1 }
+				]
+			},
+			"workflows": [
+				{ "name": "psh-website-visit-production", "binding": "WEBSITE_VISIT_WORKFLOW", "class_name": "WebsiteVisitWorkflow" },
+				{ "name": "psh-provider-portal-production", "binding": "PROVIDER_PORTAL_WORKFLOW", "class_name": "ProviderPortalWorkflow" },
+				{ "name": "psh-followup-production", "binding": "FOLLOWUP_WORKFLOW", "class_name": "FollowUpWorkflow" },
+				{ "name": "psh-investigation-production", "binding": "INVESTIGATION_WORKFLOW", "class_name": "InvestigationWorkflow" },
+				{ "name": "psh-origin-sweep-production", "binding": "ORIGIN_SWEEP_WORKFLOW", "class_name": "OriginSweepWorkflow" }
+			],
+			"triggers": {
+				"crons": ["*/5 * * * *", "0 */6 * * *", "0 3 * * *"]
+			}
+		}
+	}
+}
