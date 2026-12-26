@@ -57,7 +57,7 @@ export interface FrameMeta {
 	height: number;
 }
 
-export function liveSocketPath(submissionId: string, viewer: string, quality: ScreenQuality): string {
+export function liveSocketPath(submissionId: string, viewer: string, quality: ScreenQuality = "high"): string {
 	return `/api/live/${encodeURIComponent(submissionId)}/socket?${new URLSearchParams({ viewer, quality })}`;
 }
 

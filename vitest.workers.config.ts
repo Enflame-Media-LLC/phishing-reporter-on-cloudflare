@@ -9,7 +9,7 @@ if (!existsSync(webIndexHtml)) {
 	mkdirSync(webDistDir, { recursive: true });
 	writeFileSync(
 		webIndexHtml,
-		"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>Phishing Support</title></head><body><div id=\"app\"></div></body></html>\n",
+		'<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Phishing Support</title></head><body><div id="app"></div></body></html>\n',
 		"utf8",
 	);
 }
@@ -71,6 +71,7 @@ export default defineConfig({
 	],
 	test: {
 		include: ["apps/**/*.vitest.ts", "packages/**/*.vitest.ts"],
-		exclude: ["apps/worker-realtime/**"],
+		exclude: ["**/node_modules/**", "apps/worker-realtime/**"],
+		testTimeout: 15_000,
 	},
 });

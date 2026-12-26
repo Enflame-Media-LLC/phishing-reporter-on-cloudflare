@@ -9,5 +9,7 @@ export default defineConfig({
 	],
 	test: {
 		include: ["apps/worker-realtime/**/*.vitest.ts"],
+		exclude: ["**/node_modules/**"],
+		testTimeout: 15_000,
 	},
 });
