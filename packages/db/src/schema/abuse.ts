@@ -97,10 +97,12 @@ export const jobTypes = [
 	"report_host_move",
 	"escalate_target",
 	"visit_website",
+	"analyze_email",
 	"probe_collected_host",
 	"check_malware_proof",
 	"sweep_x_ads_repository",
 	"lookup_x_ads_for_case",
+	"nrd_ns_lookup_batch",
 ] as const;
 export type JobType = (typeof jobTypes)[number];
 

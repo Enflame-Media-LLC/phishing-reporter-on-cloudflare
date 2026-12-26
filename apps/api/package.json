@@ -7,7 +7,15 @@
 		"typecheck": "tsc --project tsconfig.json"
 	},
 	"dependencies": {
-		"@phishing/shared": "workspace:*"
+		"@hono/zod-openapi": "^1.7.0",
+		"@phishing/core": "workspace:*",
+		"@phishing/db": "workspace:*",
+		"@phishing/shared": "workspace:*",
+		"@resvg/resvg-wasm": "^2.6.2",
+		"@scalar/hono-api-reference": "^0.12.34",
+		"@zip.js/zip.js": "2.24.0",
+		"hono": "^5.0.6",
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261223.1"
