@@ -1,0 +1,18 @@
+{
+	"name": "@phishing/container-bridge",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --project tsconfig.json"
+	},
+	"dependencies": {
+		"@phishing/core": "workspace:*",
+		"@phishing/shared": "workspace:*",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261223.1",
+		"@types/node": "24.13.4"
+	}
+}

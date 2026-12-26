@@ -7,7 +7,10 @@
 		"typecheck": "tsc --project tsconfig.json"
 	},
 	"dependencies": {
-		"@phishing/shared": "workspace:*"
+		"@phishing/core": "workspace:*",
+		"@phishing/db": "workspace:*",
+		"@phishing/shared": "workspace:*",
+		"drizzle-orm": "0.45.2"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261223.1"

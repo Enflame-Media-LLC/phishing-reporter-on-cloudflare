@@ -20,6 +20,7 @@ const workerConfigs = [
 	"apps/worker-realtime/wrangler.jsonc",
 	"apps/worker-email/wrangler.jsonc",
 	"apps/worker-jobs/wrangler.jsonc",
+	"apps/container-bridge/wrangler.jsonc",
 	"apps/api/wrangler.jsonc",
 ];
 
@@ -53,4 +54,4 @@ for (const configRel of workerConfigs) {
 	}
 }
 
-console.log("\n[cf-dry-run] All 4 Worker configs (default, staging, production) passed dry-run validation.");
+console.log("\n[cf-dry-run] All 5 Worker configs (default, staging, production) passed dry-run validation.");
