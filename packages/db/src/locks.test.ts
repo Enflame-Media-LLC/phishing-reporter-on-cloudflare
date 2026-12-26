@@ -7,7 +7,20 @@ describe("MemoryDistributedLock", () => {
 		const lock = new MemoryDistributedLock(() => nowMs);
 
 		const leaseA = await lock.acquire("provider:cf", "worker-a", 10_000);
-		expect(leaseA.acquired).toBe(true);
+		expect(leaseA).toEqual({ acquired: true, expiresAt: 1_010_000 });
+
+		// Same owner can re-acquire/extend; invalid TTL rejected
+		expect(await lock.acquire("provider:cf", "worker-a", 1)).toEqual({ acquired: true, expiresAt: 1_000_001 });
+		await expect(lock.acquire("provider:cf", "worker-a", 0)).rejects.toThrow(RangeError);
+		await expect(lock.acquire("provider:cf", "worker-a", 1.5)).rejects.toThrow(RangeError);
+
+		// Restore 10s lease and test renew
+		await lock.acquire("provider:cf", "worker-a", 10_000);
+		expect(await lock.renew("provider:cf", "worker-a", 15_000)).toEqual({ acquired: true, expiresAt: 1_015_000 });
+		expect(await lock.renew("provider:cf", "worker-b", 15_000)).toEqual({ acquired: false });
+		expect(await lock.renew("missing:key", "worker-a", 15_000)).toEqual({ acquired: false });
+		await expect(lock.renew("provider:cf", "worker-a", 0)).rejects.toThrow(RangeError);
+		await expect(lock.renew("provider:cf", "worker-a", 1.5)).rejects.toThrow(RangeError);
 
 		// Competing owner fails while lease active
 		const leaseB = await lock.acquire("provider:cf", "worker-b", 10_000);
@@ -18,9 +31,10 @@ describe("MemoryDistributedLock", () => {
 		expect(await lock.release("provider:cf", "worker-a")).toBe(true);
 		expect(await lock.release("provider:cf", "worker-a")).toBe(false);
 
-		// Acquire again and let TTL expire
+		// Acquire again and test exact TTL boundary expiration (expiresAt <= currentMs)
 		expect((await lock.acquire("provider:cf", "worker-a", 5_000)).acquired).toBe(true);
-		nowMs += 5_001;
+		nowMs += 5_000;
+		expect(await lock.renew("provider:cf", "worker-a", 5_000)).toEqual({ acquired: false });
 		expect((await lock.acquire("provider:cf", "worker-b", 5_000)).acquired).toBe(true);
 
 		// withLock executes critical section and always releases even on throw

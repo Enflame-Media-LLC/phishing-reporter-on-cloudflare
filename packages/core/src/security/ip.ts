@@ -1,43 +1,7 @@
 import ipaddr from "ipaddr.js";
 import type { DnsClient } from "../network/doh_dns";
 
-export const NON_PUBLIC_IPV4_RANGES = new Set([
-	"unspecified",
-	"broadcast",
-	"multicast",
-	"linkLocal",
-	"loopback",
-	"carrierGradeNat",
-	"private",
-	"reserved",
-	"benchmarking",
-	"amt",
-	"as112",
-	"as112v6",
-	"ietfProtocolAssignments",
-]);
-
-const NON_PUBLIC_IPV6_RANGES = new Set([
-	"unspecified",
-	"linkLocal",
-	"multicast",
-	"loopback",
-	"uniqueLocal",
-	"ipv4Mapped",
-	"rfc6145",
-	"rfc6052",
-	"6to4",
-	"teredo",
-	"reserved",
-	"benchmarking",
-	"amt",
-	"as112v6",
-	"deprecated",
-	"orchid2",
-	"droneRemoteIdProtocolEntityTags",
-]);
-
-/** Pure JS replacement for `node:net`'s `isIP(value)` returning `0 | 4 | 6`. */
+/** Pure JS replacement returning `0 | 4 | 6` for IPv4/IPv6 detection. */
 export function isIp(value: string): 0 | 4 | 6 {
 	if (!value || !ipaddr.isValid(value)) return 0;
 	const parsed = ipaddr.parse(value);
@@ -54,10 +18,7 @@ export function isPublicIp(value: string): boolean {
 	if (parsed.kind() === "ipv6" && (parsed as ipaddr.IPv6).isIPv4MappedAddress()) {
 		parsed = (parsed as ipaddr.IPv6).toIPv4Address();
 	}
-	if (parsed.kind() === "ipv4") {
-		return !NON_PUBLIC_IPV4_RANGES.has(parsed.range()) && parsed.range() === "unicast";
-	}
-	return !NON_PUBLIC_IPV6_RANGES.has(parsed.range()) && parsed.range() === "unicast";
+	return parsed.range() === "unicast";
 }
 
 /**

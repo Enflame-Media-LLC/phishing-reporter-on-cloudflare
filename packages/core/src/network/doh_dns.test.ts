@@ -104,5 +104,13 @@ describe("DoH DNS Client (packages/core/src/network/doh_dns.ts)", () => {
 
 		await expect(assertPublicDnsHost("internal.evil.example", dns)).rejects.toThrow(/non-public|private/i);
 		expect(await assertPublicDnsHost("fallback.example", dns)).toEqual(["93.184.216.34"]);
+		expect(await assertPublicDnsHost("[93.184.216.34]", dns)).toEqual(["93.184.216.34"]);
+		await expect(assertPublicDnsHost("127.0.0.1", dns)).rejects.toThrow(/non-public/i);
+		await expect(assertPublicDnsHost("   ", dns)).rejects.toThrow(/non-empty/i);
+
+		const emptyDns = createDohDnsClient({
+			fetchImpl: async () => Response.json({ Status: 3, Answer: [] }),
+		});
+		await expect(assertPublicDnsHost("gone.example", emptyDns)).rejects.toThrow(/no addresses/i);
 	});
 });
