@@ -1,7 +1,15 @@
 import { existsSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { buildAddressBarOverlaySvg } from "./address_bar";
-import { executeOriginProbeSlice, validatePublicSweepTargets } from "./origin_probe_handler";
+import { buildAddressBarOverlaySvg, escapeXml, truncateAddressBarUrl } from "./address_bar";
+import {
+	certMatchesDomain,
+	executeOriginProbeSlice,
+	MAX_SWEEP_ADDRESSES,
+	parseIpv4ToUint32,
+	SWEEP_SLICE_ADDRESSES,
+	uint32ToIpv4,
+	validatePublicSweepTargets,
+} from "./origin_probe_handler";
 import { createBridgeRequestHandler } from "./server";
 
 describe("Task 18 (PSH-18): Scale-to-zero Cloudflare Containers Bridge", () => {
@@ -127,5 +135,135 @@ describe("Task 18 (PSH-18): Scale-to-zero Cloudflare Containers Bridge", () => {
 		// Ephemeral /tmp staging file MUST have been unlinked in finally!
 		expect(createdTmpPath).toBeTruthy();
 		expect(existsSync(createdTmpPath)).toBe(false);
+	});
+
+	test("covers address_bar XML escaping, truncation, clamping, and HTTP/HTTPS badges", () => {
+		expect(escapeXml(`a&b<c>d"e'f`)).toBe("a&amp;b&lt;c&gt;d&quot;e&#39;f");
+		expect(truncateAddressBarUrl("  https://ok.example/a\r\n\t\u0000\u007f  ", 50)).toBe("https://ok.example/a");
+		expect(truncateAddressBarUrl("a".repeat(110))).toBe("a".repeat(110));
+		expect(truncateAddressBarUrl("a".repeat(111))).toBe(`${"a".repeat(109)}…`);
+		expect(truncateAddressBarUrl("https://long.example/1234567890", 12)).toBe("https://lon…");
+		expect(truncateAddressBarUrl("abcdef", 1)).toBe("a…");
+
+		const narrowHttp = buildAddressBarOverlaySvg("http://insecure.example/p", 100, { height: 10 });
+		expect(narrowHttp).toContain(
+			'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="32" viewBox="0 0 320 32">',
+		);
+		expect(narrowHttp).toContain('cy="16"');
+		expect(narrowHttp).toContain('x="76" y="2" width="228" height="28"');
+		expect(narrowHttp).toContain('x="86" y="7" width="44" height="18" rx="9" fill="#dc2626"');
+		expect(narrowHttp).toContain('x="108" y="20"');
+		expect(narrowHttp).toContain('x="140" y="21"');
+		expect(narrowHttp).toContain(">HTTP<");
+		expect(narrowHttp).toContain(">http://insecure.example/p<");
+
+		const wideHttps = buildAddressBarOverlaySvg("HTTPS://secure.example/p", 9999, { height: 60 });
+		expect(wideHttps).toContain('width="4096" height="60" viewBox="0 0 4096 60"');
+		expect(wideHttps).toContain('x="76" y="16" width="4004" height="28"');
+		expect(wideHttps).toContain('fill="#16a34a"');
+		expect(wideHttps).toContain(">HTTPS<");
+
+		const defaultHeight = buildAddressBarOverlaySvg("https://secure.example", 800, { secure: false });
+		expect(defaultHeight).toContain('width="800" height="44" viewBox="0 0 800 44"');
+		expect(defaultHeight).toContain('fill="#dc2626"');
+		expect(defaultHeight).toContain(">HTTP<");
+	});
+
+	test("covers origin_probe_handler IPv4 parsing, CIDR validation boundaries, wildcards, and negative matches", async () => {
+		expect(MAX_SWEEP_ADDRESSES).toBe(4_096);
+		expect(SWEEP_SLICE_ADDRESSES).toBe(256);
+
+		expect(parseIpv4ToUint32("93.184.216.34")).toBe(1572395042);
+		expect(uint32ToIpv4(1572395042)).toBe("93.184.216.34");
+		expect(parseIpv4ToUint32("1.2.3")).toBeNull();
+		expect(parseIpv4ToUint32("01.2.3.4")).toBeNull();
+		expect(parseIpv4ToUint32("256.1.1.1")).toBeNull();
+		expect(parseIpv4ToUint32("1.2.3.abc")).toBeNull();
+		expect(parseIpv4ToUint32("0.0.0.0")).toBe(0);
+
+		expect(() => validatePublicSweepTargets("93.184.216.34")).toThrow(/CIDR syntax/i);
+		expect(() => validatePublicSweepTargets("/24")).toThrow(/CIDR syntax/i);
+		expect(() => validatePublicSweepTargets("93.184.216.0/24/1")).toThrow(/CIDR syntax/i);
+		expect(() => validatePublicSweepTargets("93.184.216.0/abc")).toThrow(/prefix/i);
+		expect(() => validatePublicSweepTargets("93.184.216.0/33")).toThrow(/CIDR value/i);
+		expect(() => validatePublicSweepTargets("93.184.216.0/19")).toThrow(/max sweep size/i);
+		expect(validatePublicSweepTargets("93.184.216.34/32")).toEqual(["93.184.216.34"]);
+		expect(validatePublicSweepTargets("93.184.216.35/30")).toEqual([
+			"93.184.216.32",
+			"93.184.216.33",
+			"93.184.216.34",
+			"93.184.216.35",
+		]);
+
+		// Wildcard & SAN matching
+		expect(certMatchesDomain(["Phish.Example."], "phish.example")).toBe(true);
+		expect(certMatchesDomain(["*.example.com"], "login.example.com")).toBe(true);
+		expect(certMatchesDomain(["*.example.com"], "a.b.example.com")).toBe(false);
+		expect(certMatchesDomain(["*.example.com"], "example.com")).toBe(false);
+		expect(certMatchesDomain(["*.com"], "example.com")).toBe(false);
+		expect(certMatchesDomain(["", "other.example"], "")).toBe(false);
+
+		const kitHash = "c".repeat(64);
+		// Rejects wrong kit hash & wrong cert SAN; accepts uppercase kit hash + wildcard cert
+		const res = await executeOriginProbeSlice(
+			{
+				taskId: "slice-2",
+				domain: "login.phish-origin.example",
+				cidr: "93.184.216.32/30",
+				expectedKitHashes: [kitHash],
+				callback: {
+					workflowName: "ORIGIN_SWEEP_WORKFLOW",
+					instanceId: "inst-2",
+					eventType: "origin_slice.completed",
+					token: "a".repeat(32),
+				},
+			},
+			{
+				probeHost: async (ip) => {
+					if (ip === "93.184.216.32") {
+						return {
+							certNames: ["*.phish-origin.example"],
+							certFingerprint256: "1".repeat(64),
+							kitHash: "d".repeat(64),
+						};
+					}
+					if (ip === "93.184.216.33") {
+						return { certNames: ["unrelated.example"], certFingerprint256: "2".repeat(64), kitHash };
+					}
+					if (ip === "93.184.216.34") {
+						return {
+							certNames: ["*.phish-origin.example"],
+							certFingerprint256: "3".repeat(64),
+							kitHash: kitHash.toUpperCase(),
+						};
+					}
+					return null;
+				},
+			},
+		);
+		expect(res.matches).toEqual([
+			{
+				ip: "93.184.216.34",
+				certNames: ["*.phish-origin.example"],
+				certFingerprint256: "3".repeat(64),
+				matchedKitHash: kitHash,
+			},
+		]);
+
+		// Default probeHost returns 0 matches cleanly
+		const emptyRes = await executeOriginProbeSlice({
+			taskId: "slice-3",
+			domain: "login.phish-origin.example",
+			cidr: "93.184.216.34/32",
+			expectedKitHashes: [kitHash],
+			callback: {
+				workflowName: "ORIGIN_SWEEP_WORKFLOW",
+				instanceId: "inst-3",
+				eventType: "origin_slice.completed",
+				token: "a".repeat(32),
+			},
+		});
+		expect(emptyRes.probedCount).toBe(1);
+		expect(emptyRes.matches).toEqual([]);
 	});
 });

@@ -44,8 +44,11 @@ export function assertSafeHeaderValue(name: string, value: string): string {
 }
 
 export function assertSafeMailbox(address: string): string {
+	if (HEADER_CONTROL_RE.test(address)) {
+		throw new Error(`Invalid mailbox address: "${address.slice(0, 80)}".`);
+	}
 	const trimmed = address.trim();
-	if (HEADER_CONTROL_RE.test(trimmed) || !MAILBOX_RE.test(trimmed)) {
+	if (!MAILBOX_RE.test(trimmed)) {
 		throw new Error(`Invalid mailbox address: "${trimmed.slice(0, 80)}".`);
 	}
 	return trimmed.toLowerCase();

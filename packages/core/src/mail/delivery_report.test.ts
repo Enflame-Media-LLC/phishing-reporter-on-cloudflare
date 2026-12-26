@@ -89,5 +89,49 @@ describe("Task 14 (PSH-14): postal-mime 17-fixture DSN parity & forwarded EML ex
 		expect(extracted[1]?.suffix).toBe(":att2");
 		expect(new TextDecoder().decode(extracted[0]!.bytes)).toContain("First Phish");
 		expect(new TextDecoder().decode(extracted[1]!.bytes)).toContain("Second Phish");
+		expect(extracted[0]?.filename).toBe("first.eml");
+		expect(extracted[0]?.fromAttachment).toBe(true);
+		expect(extracted[1]?.filename).toBe("second.eml");
+		expect(extracted[1]?.fromAttachment).toBe(true);
+	});
+
+	test("handles .eml extension fallback, missing attachment filename, and direct non-attachment raw email fallback", () => {
+		const rawBytes = new TextEncoder().encode("From: phish@evil.example\r\nSubject: Direct\r\n\r\nBody");
+		const direct = extractEmlsFromIncomingMessage(rawBytes, {
+			fromAddress: "phish@evil.example",
+			toAddresses: ["report@spamreport.enflamemedia.com"],
+			subject: "Direct",
+			messageId: "<m1@evil.example>",
+			inReplyTo: undefined,
+			references: [],
+			text: "Body",
+			html: "",
+			headers: new Map(),
+			attachments: [{ filename: "logo.png", mimeType: "image/png", content: new Uint8Array([1, 2, 3]) }],
+		});
+		expect(direct).toEqual([{ bytes: rawBytes, filename: "incoming.eml", suffix: "", fromAttachment: false }]);
+
+		const byExtAndUnnamed = extractEmlsFromIncomingMessage(rawBytes, {
+			fromAddress: "user@example.com",
+			toAddresses: ["report@spamreport.enflamemedia.com"],
+			subject: "Fwd",
+			messageId: "<m2@example.com>",
+			inReplyTo: undefined,
+			references: [],
+			text: "",
+			html: "",
+			headers: new Map(),
+			attachments: [
+				{ filename: "Sample.EML", mimeType: "application/octet-stream", content: new TextEncoder().encode("E1") },
+				{ filename: "   ", mimeType: "MESSAGE/RFC822", content: new TextEncoder().encode("E2") },
+			],
+		});
+		expect(byExtAndUnnamed).toHaveLength(2);
+		expect(byExtAndUnnamed[0]?.filename).toBe("Sample.EML");
+		expect(byExtAndUnnamed[0]?.suffix).toBe(":att1");
+		expect(byExtAndUnnamed[0]?.fromAttachment).toBe(true);
+		expect(byExtAndUnnamed[1]?.filename).toBe("attachment-2.eml");
+		expect(byExtAndUnnamed[1]?.suffix).toBe(":att2");
+		expect(byExtAndUnnamed[1]?.fromAttachment).toBe(true);
 	});
 });
