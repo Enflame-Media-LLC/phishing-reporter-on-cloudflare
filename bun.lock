@@ -120,6 +120,18 @@
         "@cloudflare/workers-types": "^5.20261223.1",
       },
     },
+    "packages/db": {
+      "name": "@phishing/db",
+      "version": "0.1.0",
+      "dependencies": {
+        "@phishing/shared": "workspace:*",
+        "@zip.js/zip.js": "2.24.0",
+        "drizzle-orm": "0.45.2",
+      },
+      "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261223.1",
+      },
+    },
     "packages/shared": {
       "name": "@phishing/shared",
       "version": "0.1.0",
@@ -546,6 +558,8 @@
     "@pdf-lib/upng": ["@pdf-lib/upng@1.0.1", "", { "dependencies": { "pako": "^1.0.10" } }, "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="],
 
     "@phishing/api": ["@phishing/api@workspace:apps/api"],
+
+    "@phishing/db": ["@phishing/db@workspace:packages/db"],
 
     "@phishing/shared": ["@phishing/shared@workspace:packages/shared"],
 
