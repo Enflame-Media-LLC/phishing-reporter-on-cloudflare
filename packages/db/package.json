@@ -6,6 +6,7 @@
 	"sideEffects": false,
 	"exports": {
 		".": "./src/index.ts",
+		"./repositories": "./src/repositories/index.ts",
 		"./schema": "./src/schema/index.ts",
 		"./storage": "./src/storage/index.ts",
 		"./test-helpers": "./src/test_helpers.ts"
