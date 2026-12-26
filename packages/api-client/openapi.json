@@ -1,0 +1,4737 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Phishing Support API",
+		"version": "1.0.0",
+		"description": "Cloudflare-native phishing investigation, abuse reporting, and operator API."
+	},
+	"servers": [
+		{
+			"url": "https://spamreport.enflamemedia.com"
+		}
+	],
+	"components": {
+		"schemas": {
+			"HealthResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"enum": [
+							true
+						]
+					},
+					"service": {
+						"type": "string"
+					},
+					"siteUrl": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"ok",
+					"service",
+					"siteUrl"
+				]
+			},
+			"LoginResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"enum": [
+							true
+						]
+					},
+					"redirectTo": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"ok",
+					"redirectTo"
+				]
+			},
+			"ErrorResponse": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string"
+					},
+					"code": {
+						"type": "string"
+					},
+					"details": {}
+				},
+				"required": [
+					"error"
+				]
+			},
+			"LoginRequest": {
+				"type": "object",
+				"properties": {
+					"password": {
+						"type": "string",
+						"minLength": 1
+					},
+					"next": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"password"
+				]
+			},
+			"LogoutResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"enum": [
+							true
+						]
+					}
+				},
+				"required": [
+					"ok"
+				]
+			},
+			"AuthMeResponse": {
+				"type": "object",
+				"properties": {
+					"authenticated": {
+						"type": "boolean"
+					},
+					"method": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"cookie",
+							"basic",
+							"cf_access",
+							null
+						]
+					}
+				},
+				"required": [
+					"authenticated",
+					"method"
+				]
+			},
+			"OperatorBrandOwner": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"domainPattern": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"channel": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"email"
+										]
+									},
+									"address": {
+										"type": "string",
+										"format": "email"
+									}
+								},
+								"required": [
+									"kind",
+									"address"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"form"
+										]
+									},
+									"url": {
+										"type": "string",
+										"format": "uri"
+									},
+									"maxUrls": {
+										"type": "integer",
+										"exclusiveMinimum": 0
+									}
+								},
+								"required": [
+									"kind",
+									"url"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"none"
+										]
+									},
+									"advice": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"kind",
+									"advice"
+								]
+							}
+						]
+					},
+					"confidence": {
+						"type": "string",
+						"enum": [
+							"verified",
+							"reported"
+						]
+					},
+					"source": {
+						"type": "string"
+					},
+					"quote": {
+						"type": "string"
+					},
+					"transferBasis": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"eu",
+							"adequacy",
+							"dpf",
+							"49_1_d",
+							null
+						]
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"domainPattern",
+					"domains",
+					"channel",
+					"confidence",
+					"source",
+					"quote",
+					"transferBasis",
+					"enabled",
+					"updatedAt"
+				]
+			},
+			"CreateOperatorBrandRequest": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 80
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 160
+					},
+					"domainPattern": {
+						"type": [
+							"string",
+							"null"
+						],
+						"maxLength": 255
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 253
+						},
+						"default": []
+					},
+					"channel": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"email"
+										]
+									},
+									"address": {
+										"type": "string",
+										"format": "email"
+									}
+								},
+								"required": [
+									"kind",
+									"address"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"form"
+										]
+									},
+									"url": {
+										"type": "string",
+										"format": "uri"
+									},
+									"maxUrls": {
+										"type": "integer",
+										"exclusiveMinimum": 0
+									}
+								},
+								"required": [
+									"kind",
+									"url"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"none"
+										]
+									},
+									"advice": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"kind",
+									"advice"
+								]
+							}
+						]
+					},
+					"confidence": {
+						"type": "string",
+						"enum": [
+							"verified",
+							"reported"
+						],
+						"default": "verified"
+					},
+					"source": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 500
+					},
+					"quote": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 2000
+					},
+					"reason": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 500,
+						"default": "Operator update"
+					},
+					"transferBasis": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"eu",
+							"adequacy",
+							"dpf",
+							"49_1_d",
+							null
+						]
+					},
+					"enabled": {
+						"type": "boolean",
+						"default": true
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"channel",
+					"source",
+					"quote"
+				]
+			},
+			"PatchOperatorBrandRequest": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 160
+					},
+					"domainPattern": {
+						"type": [
+							"string",
+							"null"
+						],
+						"maxLength": 255
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 253
+						},
+						"default": []
+					},
+					"channel": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"email"
+										]
+									},
+									"address": {
+										"type": "string",
+										"format": "email"
+									}
+								},
+								"required": [
+									"kind",
+									"address"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"form"
+										]
+									},
+									"url": {
+										"type": "string",
+										"format": "uri"
+									},
+									"maxUrls": {
+										"type": "integer",
+										"exclusiveMinimum": 0
+									}
+								},
+								"required": [
+									"kind",
+									"url"
+								]
+							},
+							{
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": [
+											"none"
+										]
+									},
+									"advice": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"kind",
+									"advice"
+								]
+							}
+						]
+					},
+					"confidence": {
+						"type": "string",
+						"enum": [
+							"verified",
+							"reported"
+						],
+						"default": "verified"
+					},
+					"source": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 500
+					},
+					"quote": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 2000
+					},
+					"reason": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 500,
+						"default": "Operator update"
+					},
+					"transferBasis": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"eu",
+							"adequacy",
+							"dpf",
+							"49_1_d",
+							null
+						]
+					},
+					"enabled": {
+						"type": "boolean",
+						"default": true
+					}
+				}
+			},
+			"DiscoverBrandChannelRequest": {
+				"type": "object",
+				"properties": {
+					"domain": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 253
+					},
+					"brandName": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 160
+					},
+					"officialUrl": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": [
+					"domain",
+					"brandName"
+				]
+			},
+			"OperatorCampaignSummary": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"title": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"summary": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"mergedInto": {
+						"type": [
+							"string",
+							"null"
+						],
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"summary",
+					"mergedInto",
+					"createdAt",
+					"updatedAt"
+				]
+			},
+			"MjpSubmission": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"campaignId": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"authorityId": {
+						"type": "string"
+					},
+					"authorityName": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"complaint",
+							"supplement"
+						]
+					},
+					"subject": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"queued",
+							"sending",
+							"sent",
+							"failed"
+						]
+					},
+					"siteCount": {
+						"type": "integer"
+					},
+					"createdAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"campaignId",
+					"authorityId",
+					"authorityName",
+					"kind",
+					"subject",
+					"status",
+					"siteCount",
+					"createdAt"
+				]
+			},
+			"MjpSessionStatus": {
+				"type": "object",
+				"properties": {
+					"configured": {
+						"type": "boolean"
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"active",
+							"expired",
+							"disconnected"
+						]
+					},
+					"userDisplayName": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"userSafeId": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"incomingCount": {
+						"type": "integer"
+					},
+					"incomingUnreadCount": {
+						"type": "integer"
+					},
+					"lastError": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"updatedAt": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"configured",
+					"status",
+					"userDisplayName",
+					"userSafeId",
+					"incomingCount",
+					"incomingUnreadCount",
+					"lastError",
+					"updatedAt"
+				]
+			},
+			"OperatorDraftedMailDetail": {
+				"type": "object",
+				"properties": {
+					"routeId": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"reportId": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"providerDisplayName": {
+						"type": "string"
+					},
+					"verifiedEmail": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"status": {
+						"type": "string"
+					},
+					"draft": {
+						"type": "object",
+						"additionalProperties": {}
+					}
+				},
+				"required": [
+					"routeId",
+					"reportId",
+					"providerDisplayName",
+					"verifiedEmail",
+					"status",
+					"draft"
+				]
+			},
+			"OperatorRedirectorWatch": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"url": {
+						"type": "string"
+					},
+					"note": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"intervalHours": {
+						"type": "number"
+					},
+					"doorway": {
+						"type": "boolean"
+					},
+					"status": {
+						"type": "string"
+					},
+					"nextAttemptAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"url",
+					"note",
+					"intervalHours",
+					"doorway",
+					"status",
+					"nextAttemptAt"
+				]
+			},
+			"SubmissionCreatedResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"website",
+							"email"
+						]
+					},
+					"status": {
+						"type": "string"
+					},
+					"siteGroup": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"deduplicated": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"status",
+					"siteGroup",
+					"title",
+					"deduplicated"
+				]
+			},
+			"CreateWebsiteSubmissionRequest": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"type": "string",
+						"minLength": 4,
+						"maxLength": 2048
+					},
+					"notes": {
+						"type": "string",
+						"maxLength": 4000
+					},
+					"turnstileToken": {
+						"type": "string"
+					},
+					"idempotencyKey": {
+						"type": "string",
+						"minLength": 4,
+						"maxLength": 128
+					}
+				},
+				"required": [
+					"url"
+				]
+			},
+			"RetrySubmissionResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"enum": [
+							true
+						]
+					},
+					"submissionId": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"queued"
+						]
+					}
+				},
+				"required": [
+					"ok",
+					"submissionId",
+					"status"
+				]
+			},
+			"SubmissionListResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SubmissionTile"
+						}
+					},
+					"counts": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "integer"
+						}
+					}
+				},
+				"required": [
+					"items",
+					"counts"
+				]
+			},
+			"SubmissionTile": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"website",
+							"email"
+						]
+					},
+					"status": {
+						"type": "string"
+					},
+					"siteGroup": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"createdAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"status",
+					"siteGroup",
+					"title",
+					"createdAt"
+				]
+			},
+			"SubmissionDetailResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"website",
+							"email"
+						]
+					},
+					"status": {
+						"type": "string"
+					},
+					"siteGroup": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"info": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"data": {
+						"type": "object",
+						"additionalProperties": {}
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"artifacts": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"example": "720575940379279360",
+									"description": "Decimal 64-bit Snowflake ID serialized as string."
+								},
+								"kind": {
+									"type": "string"
+								},
+								"name": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"mimeType": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"size": {
+									"type": "integer"
+								},
+								"createdAt": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"kind",
+								"name",
+								"mimeType",
+								"size",
+								"createdAt"
+							]
+						}
+					},
+					"reportIds": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						}
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"status",
+					"siteGroup",
+					"title",
+					"info",
+					"data",
+					"createdAt",
+					"updatedAt",
+					"artifacts",
+					"reportIds"
+				]
+			},
+			"RecentPublicResponse": {
+				"type": "object",
+				"properties": {
+					"submissions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"example": "720575940379279360",
+									"description": "Decimal 64-bit Snowflake ID serialized as string."
+								},
+								"kind": {
+									"type": "string",
+									"enum": [
+										"website",
+										"email"
+									]
+								},
+								"status": {
+									"type": "string"
+								},
+								"siteGroup": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"title": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"createdAt": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"kind",
+								"status",
+								"siteGroup",
+								"title",
+								"createdAt"
+							]
+						}
+					},
+					"reports": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PublicReportSummary"
+						}
+					},
+					"counts": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "integer"
+						}
+					}
+				},
+				"required": [
+					"submissions",
+					"reports",
+					"counts"
+				]
+			},
+			"PublicReportSummary": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"submissionId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"campaignId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"allegationCategory": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"submissionId",
+					"campaignId",
+					"allegationCategory",
+					"description",
+					"status",
+					"createdAt",
+					"updatedAt"
+				]
+			},
+			"PublicReportDetail": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/PublicReportSummary"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"targets": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"normalizedTarget": {
+											"type": "string"
+										},
+										"targetType": {
+											"type": "string"
+										},
+										"observedUrls": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": [
+										"id",
+										"normalizedTarget",
+										"targetType",
+										"observedUrls"
+									]
+								}
+							},
+							"routes": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"providerRegistryKey": {
+											"type": "string"
+										},
+										"providerDisplayName": {
+											"type": "string"
+										},
+										"routeType": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"providerRegistryKey",
+										"providerDisplayName",
+										"routeType",
+										"status"
+									]
+								}
+							}
+						},
+						"required": [
+							"targets",
+							"routes"
+						]
+					}
+				]
+			},
+			"PublicCampaignDetail": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "720575940379279360",
+						"description": "Decimal 64-bit Snowflake ID serialized as string."
+					},
+					"title": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"summary": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"memberCount": {
+						"type": "integer"
+					},
+					"members": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"submissionId": {
+									"type": "string",
+									"example": "720575940379279360",
+									"description": "Decimal 64-bit Snowflake ID serialized as string."
+								},
+								"reportId": {
+									"type": "string",
+									"example": "720575940379279360",
+									"description": "Decimal 64-bit Snowflake ID serialized as string."
+								},
+								"joinedAt": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"submissionId",
+								"reportId",
+								"joinedAt"
+							]
+						}
+					},
+					"indicators": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"example": "720575940379279360",
+									"description": "Decimal 64-bit Snowflake ID serialized as string."
+								},
+								"kind": {
+									"type": "string"
+								},
+								"value": {
+									"type": "string"
+								},
+								"links": {
+									"type": "boolean"
+								}
+							},
+							"required": [
+								"id",
+								"kind",
+								"value",
+								"links"
+							]
+						}
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"summary",
+					"memberCount",
+					"members",
+					"indicators",
+					"createdAt",
+					"updatedAt"
+				]
+			},
+			"ProviderStatSummary": {
+				"type": "object",
+				"properties": {
+					"provider": {
+						"type": "string"
+					},
+					"totalReports": {
+						"type": "integer"
+					},
+					"takenDownCount": {
+						"type": "integer"
+					},
+					"takedownRate": {
+						"type": "number"
+					},
+					"medianHoursToTakedown": {
+						"type": [
+							"number",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"provider",
+					"totalReports",
+					"takenDownCount",
+					"takedownRate",
+					"medianHoursToTakedown"
+				]
+			}
+		},
+		"parameters": {}
+	},
+	"paths": {
+		"/api/health": {
+			"get": {
+				"operationId": "getHealth",
+				"tags": [
+					"System"
+				],
+				"summary": "Worker liveness and service metadata check.",
+				"responses": {
+					"200": {
+						"description": "Healthy",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/HealthResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/auth/login": {
+			"post": {
+				"operationId": "authLogin",
+				"tags": [
+					"Auth"
+				],
+				"summary": "Authenticate as an operator and issue a host-only session cookie.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/LoginRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Authenticated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoginResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Invalid credentials",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/auth/logout": {
+			"post": {
+				"operationId": "authLogout",
+				"tags": [
+					"Auth"
+				],
+				"summary": "Clear the operator session cookie.",
+				"responses": {
+					"200": {
+						"description": "Logged out",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LogoutResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/auth/me": {
+			"get": {
+				"operationId": "authMe",
+				"tags": [
+					"Auth"
+				],
+				"summary": "Inspect current operator authentication state.",
+				"responses": {
+					"200": {
+						"description": "Authentication state",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthMeResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/brands": {
+			"get": {
+				"operationId": "operatorListBrands",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "List all configured brand owners and their mapped domains.",
+				"responses": {
+					"200": {
+						"description": "Brand owners",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/OperatorBrandOwner"
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorCreateBrand",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "Create or upsert a brand owner channel configuration.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOperatorBrandRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Brand saved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorBrandOwner"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/brands/{id}": {
+			"get": {
+				"operationId": "operatorGetBrand",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "Get a single brand owner by ID.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 80
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Brand owner",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorBrandOwner"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"operationId": "operatorUpdateBrand",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "Update an existing brand owner configuration.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 80
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/PatchOperatorBrandRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Brand updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorBrandOwner"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "operatorDeleteBrand",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "Delete a brand owner entry.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 80
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/brands/discover": {
+			"post": {
+				"operationId": "operatorDiscoverBrandChannel",
+				"tags": [
+					"Operator: Brands"
+				],
+				"summary": "Queue automated brand phishing-reporting channel discovery on BULK_QUEUE.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/DiscoverBrandChannelRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Discovery queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"jobId": {
+											"type": "string"
+										},
+										"domain": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"ok",
+										"jobId",
+										"domain"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns": {
+			"get": {
+				"operationId": "operatorListCampaigns",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "List campaigns for operator triage.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Campaign list",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/OperatorCampaignSummary"
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}": {
+			"get": {
+				"operationId": "operatorGetCampaign",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Get detailed campaign view including members and indicators.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Campaign detail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/OperatorCampaignSummary"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"members": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"submissionId": {
+																"type": "string",
+																"example": "720575940379279360",
+																"description": "Decimal 64-bit Snowflake ID serialized as string."
+															},
+															"reportId": {
+																"type": "string",
+																"example": "720575940379279360",
+																"description": "Decimal 64-bit Snowflake ID serialized as string."
+															},
+															"joinedAt": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"submissionId",
+															"reportId",
+															"joinedAt"
+														]
+													}
+												},
+												"indicators": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"example": "720575940379279360",
+																"description": "Decimal 64-bit Snowflake ID serialized as string."
+															},
+															"kind": {
+																"type": "string"
+															},
+															"value": {
+																"type": "string"
+															},
+															"links": {
+																"type": "boolean"
+															}
+														},
+														"required": [
+															"id",
+															"kind",
+															"value",
+															"links"
+														]
+													}
+												}
+											},
+											"required": [
+												"members",
+												"indicators"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/rebuild": {
+			"post": {
+				"operationId": "operatorRebuildCampaigns",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Queue campaign clustering & summary rebuild on BULK_QUEUE.",
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"campaignId": {
+										"type": "string",
+										"example": "720575940379279360",
+										"description": "Decimal 64-bit Snowflake ID serialized as string."
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Rebuild queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"jobId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										}
+									},
+									"required": [
+										"ok",
+										"jobId"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}/brand-reports": {
+			"post": {
+				"operationId": "operatorSendCampaignBrandReports",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Queue brand owner notifications for a campaign on BULK_QUEUE.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"ownerIds": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Brand reports queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"jobId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										}
+									},
+									"required": [
+										"ok",
+										"jobId"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}/sharing": {
+			"post": {
+				"operationId": "operatorShareCampaign",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Queue threat-intelligence sharing for a campaign on PRIORITY_QUEUE.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"channel": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 60
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Sharing queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"jobId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										}
+									},
+									"required": [
+										"ok",
+										"jobId"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}/referrals": {
+			"post": {
+				"operationId": "operatorDraftCampaignReferral",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Draft a criminal complaint, supplement, or preservation referral route awaiting operator approval.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"complaint"
+												]
+											},
+											"authorityId": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 60
+											}
+										},
+										"required": [
+											"action",
+											"authorityId"
+										]
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"supplement"
+												]
+											},
+											"authorityId": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 60
+											}
+										},
+										"required": [
+											"action",
+											"authorityId"
+										]
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"preservation"
+												]
+											}
+										},
+										"required": [
+											"action"
+										]
+									}
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Draft routes created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"routeIds": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"example": "720575940379279360",
+												"description": "Decimal 64-bit Snowflake ID serialized as string."
+											}
+										}
+									},
+									"required": [
+										"routeIds"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/referral-attachments/{artifactId}": {
+			"get": {
+				"operationId": "operatorGetReferralAttachment",
+				"tags": [
+					"Operator: Campaigns"
+				],
+				"summary": "Stream a private referral attachment from R2 (operator-only).",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "artifactId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Attachment binary stream",
+						"content": {
+							"application/octet-stream": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}/mjp": {
+			"get": {
+				"operationId": "operatorListCampaignMjp",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "List MJP criminal referral filings for a campaign.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "MJP filings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/MjpSubmission"
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Campaign not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorQueueCampaignMjp",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Queue a new MJP criminal complaint or supplement filing for a campaign.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"authorityId": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 80
+									},
+									"authorityName": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
+									},
+									"readerSafeId": {
+										"type": "string",
+										"maxLength": 160
+									},
+									"kind": {
+										"type": "string",
+										"enum": [
+											"complaint",
+											"supplement"
+										],
+										"default": "complaint"
+									},
+									"subject": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 240
+									}
+								},
+								"required": [
+									"authorityId",
+									"authorityName",
+									"subject"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "MJP filing queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MjpSubmission"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Campaign not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/campaigns/{id}/mjp/pdf/{kind}": {
+			"get": {
+				"operationId": "operatorDownloadMjpPdf",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Generate and download a Workers-safe MJP referral PDF (complaint or supplement).",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"complaint",
+								"supplement"
+							]
+						},
+						"required": true,
+						"name": "kind",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200
+						},
+						"required": false,
+						"name": "authorityName",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 120
+						},
+						"required": false,
+						"name": "caseReference",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Generated PDF document",
+						"content": {
+							"application/pdf": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Campaign not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/mjp/recipients": {
+			"get": {
+				"operationId": "operatorListMjpRecipients",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "List configured German MJP recipient authorities.",
+				"responses": {
+					"200": {
+						"description": "Recipients",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"recipients": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"safeId": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"safeId"
+												]
+											}
+										}
+									},
+									"required": [
+										"recipients"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorSearchMjpRecipients",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Filter MJP authorities by query string.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"query": {
+										"type": "string",
+										"maxLength": 120
+									}
+								},
+								"required": [
+									"query"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Matching recipients",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"recipients": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"safeId": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"safeId"
+												]
+											}
+										}
+									},
+									"required": [
+										"recipients"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/mjp/session": {
+			"get": {
+				"operationId": "operatorGetMjpSession",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Inspect current MJP session metadata (secrets redacted).",
+				"responses": {
+					"200": {
+						"description": "Session status",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MjpSessionStatus"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorSaveMjpSession",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Save or refresh the active MJP session tokens.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"jsessionId": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 512
+									},
+									"xsrfToken": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 512
+									},
+									"userDisplayName": {
+										"type": "string",
+										"maxLength": 200
+									},
+									"userSafeId": {
+										"type": "string",
+										"maxLength": 200
+									}
+								},
+								"required": [
+									"jsessionId",
+									"xsrfToken"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Session saved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MjpSessionStatus"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "operatorDisconnectMjpSession",
+				"tags": [
+					"Operator: MJP"
+				],
+				"summary": "Disconnect and clear stored MJP session tokens.",
+				"responses": {
+					"200": {
+						"description": "Disconnected",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/drafted-mails/{routeId}": {
+			"get": {
+				"operationId": "operatorGetDraftedMail",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Inspect a drafted abuse email awaiting operator approval.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "routeId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Drafted mail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorDraftedMailDetail"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Route not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorActOnDraftedMail",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Atomically approve or discard a drafted abuse mail route via D1 CAS.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "routeId",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"action": {
+										"type": "string",
+										"enum": [
+											"approve",
+											"discard"
+										]
+									},
+									"subject": {
+										"type": "string",
+										"maxLength": 240
+									},
+									"body": {
+										"type": "string",
+										"maxLength": 20000
+									},
+									"reason": {
+										"type": "string",
+										"maxLength": 500
+									}
+								},
+								"required": [
+									"action"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Route transitioned",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"routeId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"status": {
+											"type": "string"
+										},
+										"jobId": {
+											"type": [
+												"string",
+												"null"
+											],
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										}
+									},
+									"required": [
+										"ok",
+										"routeId",
+										"status",
+										"jobId"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Route not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Route already processed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/escalation-plan": {
+			"get": {
+				"operationId": "operatorGetEscalationPlan",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "List active targets eligible for manual escalation actions.",
+				"responses": {
+					"200": {
+						"description": "Escalation plan",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"targetId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"reportId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"normalizedTarget": {
+														"type": "string"
+													},
+													"status": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"targetId",
+													"reportId",
+													"normalizedTarget",
+													"status"
+												]
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorActEscalationPlan",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Send now or skip planned escalation steps.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"action": {
+										"type": "string",
+										"enum": [
+											"send_now",
+											"skip"
+										]
+									},
+									"steps": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"targetId": {
+													"type": "string",
+													"example": "720575940379279360",
+													"description": "Decimal 64-bit Snowflake ID serialized as string."
+												},
+												"step": {
+													"type": "string",
+													"pattern": "^(?:route:\\d{1,20}:[1-5]|site:[1-5])$"
+												}
+											},
+											"required": [
+												"targetId",
+												"step"
+											]
+										},
+										"minItems": 1,
+										"maxItems": 500
+									}
+								},
+								"required": [
+									"action",
+									"steps"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Batch results",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"results": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"targetId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"step": {
+														"type": "string"
+													},
+													"ok": {
+														"type": "boolean"
+													},
+													"jobId": {
+														"type": [
+															"string",
+															"null"
+														]
+													}
+												},
+												"required": [
+													"targetId",
+													"step",
+													"ok",
+													"jobId"
+												]
+											}
+										}
+									},
+									"required": [
+										"results"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/escalation-steps": {
+			"get": {
+				"operationId": "operatorListEscalationSteps",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "List manual escalation events requiring operator resolution.",
+				"responses": {
+					"200": {
+						"description": "Escalation events",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"reportId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"eventType": {
+														"type": "string"
+													},
+													"data": {
+														"type": "object",
+														"additionalProperties": {}
+													},
+													"createdAt": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"reportId",
+													"eventType",
+													"data",
+													"createdAt"
+												]
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorResolveEscalationSteps",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Mark manual escalation events as filed or dismissed.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"resolution": {
+										"type": "string",
+										"enum": [
+											"filed",
+											"dismissed"
+										]
+									},
+									"eventIds": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"minItems": 1,
+										"maxItems": 500
+									}
+								},
+								"required": [
+									"resolution",
+									"eventIds"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Resolution results",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"results": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"eventId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"ok": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"eventId",
+													"ok"
+												]
+											}
+										}
+									},
+									"required": [
+										"results"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/malware-proof/{reportId}": {
+			"get": {
+				"operationId": "operatorGetMalwareProof",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Inspect malware proof status and audit events for a report.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "reportId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Malware proof status",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"reportId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"status": {
+											"type": "string"
+										},
+										"events": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"eventType": {
+														"type": "string"
+													},
+													"createdAt": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"eventType",
+													"createdAt"
+												]
+											}
+										}
+									},
+									"required": [
+										"reportId",
+										"status",
+										"events"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Report not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorReviewMalwareProof",
+				"tags": [
+					"Operator: Approvals"
+				],
+				"summary": "Approve or reject malware proof for a report, queuing check_malware_proof or resolve_report on PRIORITY_QUEUE.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "reportId",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"decision": {
+										"type": "string",
+										"enum": [
+											"approve",
+											"reject",
+											"recheck"
+										]
+									},
+									"note": {
+										"type": "string",
+										"maxLength": 1000
+									}
+								},
+								"required": [
+									"decision"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Decision recorded",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"reportId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"ok",
+										"reportId",
+										"status"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Report not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/retries": {
+			"get": {
+				"operationId": "operatorListRetries",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "List recent submission retry records.",
+				"responses": {
+					"200": {
+						"description": "Retry history",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"submissionId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"fromStatus": {
+														"type": "string"
+													},
+													"trigger": {
+														"type": "string"
+													},
+													"createdAt": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"submissionId",
+													"fromStatus",
+													"trigger",
+													"createdAt"
+												]
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorTriggerRetry",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Force-retry one or more submissions from the operator console.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"submissionIds": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"minItems": 1,
+										"maxItems": 100
+									}
+								},
+								"required": [
+									"submissionIds"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"202": {
+						"description": "Retries queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"queuedIds": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"example": "720575940379279360",
+												"description": "Decimal 64-bit Snowflake ID serialized as string."
+											}
+										}
+									},
+									"required": [
+										"queuedIds"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/retracted-site-groups": {
+			"get": {
+				"operationId": "operatorListRetractedSiteGroups",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "List false-positive retracted site groups.",
+				"responses": {
+					"200": {
+						"description": "Retracted site groups",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"siteGroup": {
+														"type": "string"
+													},
+													"submissionId": {
+														"type": "string",
+														"example": "720575940379279360",
+														"description": "Decimal 64-bit Snowflake ID serialized as string."
+													},
+													"reason": {
+														"type": "string"
+													},
+													"createdAt": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"siteGroup",
+													"submissionId",
+													"reason",
+													"createdAt"
+												]
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorManageRetractedSiteGroup",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Remove a site group from the retracted false-positive suppression list.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"action": {
+										"type": "string",
+										"enum": [
+											"remove"
+										]
+									},
+									"siteGroup": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 253
+									}
+								},
+								"required": [
+									"action",
+									"siteGroup"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/submissions/{id}/retraction": {
+			"post": {
+				"operationId": "operatorRetractSubmission",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Retract a false-positive submission, suppress its site group, and cancel pending non-passive jobs.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"reason": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 1000
+									}
+								},
+								"required": [
+									"reason"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Submission retracted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										},
+										"submissionId": {
+											"type": "string",
+											"example": "720575940379279360",
+											"description": "Decimal 64-bit Snowflake ID serialized as string."
+										},
+										"siteGroup": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"canceledJobs": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"ok",
+										"submissionId",
+										"siteGroup",
+										"canceledJobs"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Submission not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/watches": {
+			"get": {
+				"operationId": "operatorListWatches",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "List active redirector watches.",
+				"responses": {
+					"200": {
+						"description": "Watches",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"watches": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/OperatorRedirectorWatch"
+											}
+										}
+									},
+									"required": [
+										"watches"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "operatorCreateWatch",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Create a redirector watch job scheduled on BULK_QUEUE.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"url": {
+										"type": "string",
+										"format": "uri"
+									},
+									"note": {
+										"type": "string",
+										"maxLength": 1000
+									},
+									"intervalHours": {
+										"type": "number",
+										"minimum": 1,
+										"maximum": 168,
+										"default": 6
+									},
+									"doorway": {
+										"type": "boolean",
+										"default": false
+									}
+								},
+								"required": [
+									"url"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Watch created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorRedirectorWatch"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/operator/watches/{id}": {
+			"patch": {
+				"operationId": "operatorUpdateWatch",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Update a redirector watch's note, interval, or doorway flag.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"note": {
+										"type": [
+											"string",
+											"null"
+										],
+										"maxLength": 1000
+									},
+									"intervalHours": {
+										"type": "number",
+										"minimum": 1,
+										"maximum": 168
+									},
+									"doorway": {
+										"type": "boolean"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Watch updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OperatorRedirectorWatch"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Watch not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "operatorDeleteWatch",
+				"tags": [
+					"Operator: Operations"
+				],
+				"summary": "Remove an active redirector watch.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Watch deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Watch not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/submissions/website": {
+			"post": {
+				"operationId": "createWebsiteSubmission",
+				"tags": [
+					"Submissions"
+				],
+				"summary": "Submit a suspicious website URL for automated analysis.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateWebsiteSubmissionRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Submission accepted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SubmissionCreatedResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid URL",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Turnstile verification failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/submissions/email": {
+			"post": {
+				"operationId": "createEmailSubmission",
+				"tags": [
+					"Submissions"
+				],
+				"summary": "Upload a raw .eml message (up to 25 MiB) for phishing analysis.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"message/rfc822": {
+							"schema": {
+								"type": "string",
+								"format": "binary"
+							}
+						},
+						"application/octet-stream": {
+							"schema": {
+								"type": "string",
+								"format": "binary"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Email submission accepted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SubmissionCreatedResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Empty or invalid upload",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Turnstile verification failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "Payload exceeds 25 MiB",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/submissions/{id}/retry": {
+			"post": {
+				"operationId": "retrySubmission",
+				"tags": [
+					"Submissions"
+				],
+				"summary": "Queue a retry for an existing submission.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"202": {
+						"description": "Retry queued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RetrySubmissionResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Submission not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/submissions": {
+			"get": {
+				"operationId": "listSubmissions",
+				"tags": [
+					"Submissions"
+				],
+				"summary": "List recent public submissions.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "status",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"website",
+								"email"
+							]
+						},
+						"required": false,
+						"name": "kind",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "siteGroup",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Submissions list",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SubmissionListResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/submissions/{id}": {
+			"get": {
+				"operationId": "getSubmission",
+				"tags": [
+					"Submissions"
+				],
+				"summary": "Get sanitized detail for a submission.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Submission detail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SubmissionDetailResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Submission not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/recent": {
+			"get": {
+				"operationId": "listPublicRecent",
+				"tags": [
+					"Public"
+				],
+				"summary": "Fetch recent public submissions, reports, and status counts.",
+				"responses": {
+					"200": {
+						"description": "Recent public snapshot",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RecentPublicResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/reports": {
+			"get": {
+				"operationId": "listPublicReports",
+				"tags": [
+					"Public"
+				],
+				"summary": "List public abuse reports.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Abuse reports",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/PublicReportSummary"
+											}
+										}
+									},
+									"required": [
+										"items"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/reports/{id}": {
+			"get": {
+				"operationId": "getPublicReport",
+				"tags": [
+					"Public"
+				],
+				"summary": "Get sanitized public detail for an abuse report.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Report detail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PublicReportDetail"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/campaigns/{id}": {
+			"get": {
+				"operationId": "getPublicCampaign",
+				"tags": [
+					"Public"
+				],
+				"summary": "Get sanitized public detail for a campaign.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Campaign detail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PublicCampaignDetail"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/providers": {
+			"get": {
+				"operationId": "listPublicProviders",
+				"tags": [
+					"Public"
+				],
+				"summary": "List aggregated takedown statistics by hosting/registrar provider.",
+				"responses": {
+					"200": {
+						"description": "Provider stats",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"providers": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ProviderStatSummary"
+											}
+										}
+									},
+									"required": [
+										"providers"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/public/providers/{slug}": {
+			"get": {
+				"operationId": "getPublicProvider",
+				"tags": [
+					"Public"
+				],
+				"summary": "Get aggregated statistics for a single provider slug.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 120
+						},
+						"required": true,
+						"name": "slug",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Provider detail",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProviderStatSummary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Provider not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/artifacts/{id}": {
+			"get": {
+				"operationId": "getArtifact",
+				"tags": [
+					"Artifacts"
+				],
+				"summary": "Stream a submission artifact directly from R2 with sandbox CSP.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Artifact binary stream",
+						"content": {
+							"application/octet-stream": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artifact not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/reports/{reportId}/artifacts/{artifactId}": {
+			"get": {
+				"operationId": "getReportArtifact",
+				"tags": [
+					"Artifacts"
+				],
+				"summary": "Stream an abuse-report artifact directly from R2 with sandbox CSP.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "reportId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "artifactId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Report artifact binary stream",
+						"content": {
+							"application/octet-stream": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artifact not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/campaigns/{id}/evidence.zip": {
+			"get": {
+				"operationId": "downloadCampaignEvidenceZip",
+				"tags": [
+					"Artifacts"
+				],
+				"summary": "Stream a level-0 (STORE) evidence ZIP for a campaign, cached in R2.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"example": "720575940379279360",
+							"description": "Decimal 64-bit Snowflake ID serialized as string."
+						},
+						"required": true,
+						"description": "Decimal 64-bit Snowflake ID serialized as string.",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Campaign evidence ZIP archive",
+						"content": {
+							"application/zip": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Campaign not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/favicons/{domain}": {
+			"get": {
+				"operationId": "getFavicon",
+				"tags": [
+					"Public"
+				],
+				"summary": "Serve a pre-normalized PNG favicon from D1/R2 + Edge Cache (0 env.IMAGES calls).",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 253
+						},
+						"required": true,
+						"name": "domain",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Normalized PNG favicon",
+						"content": {
+							"image/png": {
+								"schema": {
+									"type": "string",
+									"format": "binary"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid domain",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Favicon not cached yet",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/feeds/phishing.csv": {
+			"get": {
+				"operationId": "getPhishingCsvFeed",
+				"tags": [
+					"Feeds"
+				],
+				"summary": "Download active reported phishing indicators as CSV.",
+				"responses": {
+					"200": {
+						"description": "CSV threat-intelligence feed",
+						"content": {
+							"text/csv": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Public feeds disabled",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/feeds/misp/manifest.json": {
+			"get": {
+				"operationId": "getMispManifest",
+				"tags": [
+					"Feeds"
+				],
+				"summary": "Fetch MISP feed manifest.json.",
+				"responses": {
+					"200": {
+						"description": "MISP manifest",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"additionalProperties": {}
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Public feeds disabled",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/feeds/misp/{file}": {
+			"get": {
+				"operationId": "getMispEventFile",
+				"tags": [
+					"Feeds"
+				],
+				"summary": "Fetch an individual MISP event JSON file.",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 5,
+							"maxLength": 80
+						},
+						"required": true,
+						"name": "file",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "MISP event document",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"additionalProperties": {}
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Event not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"webhooks": {}
+}
