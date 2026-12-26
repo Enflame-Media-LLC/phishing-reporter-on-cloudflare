@@ -9,7 +9,8 @@
 		"./ids": "./src/ids.ts",
 		"./env": "./src/env.ts",
 		"./queues": "./src/queues.ts",
-		"./bridges": "./src/bridges.ts"
+		"./bridges": "./src/bridges.ts",
+		"./live_visit": "./src/live_visit/index.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --project tsconfig.json"
